@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Table, Button, Space, Modal, message, Select, Form, Tag, Radio, Input, InputNumber } from 'antd';
 import { Car, CreditCard } from 'lucide-react';
 import { fetchApi } from './api';
-import { vehicles } from '../../data/vehicles';
+import { bookingVehicles } from '../../data/bookingVehicles';
 const qrImage = new URL('../../assets/image/IMG_8501.JPG', import.meta.url).href;
 
 const Orders: React.FC = () => {
@@ -64,7 +64,7 @@ const Orders: React.FC = () => {
     const requested = typeof record.type_category === 'string'
       ? record.type_category.replace(/\s*\(Thuê theo ngày\)$/, '').trim()
       : '';
-    const canonical = vehicles.find(({ nameEn }) => nameEn === requested)?.name
+    const canonical = bookingVehicles.find(({ name, nameEn }) => name === requested || nameEn === requested)?.modelName
       ?? (requested === 'Vinfast Feliz S' ? 'Vinfast Feliz II' : requested);
     setAssignCategoryFilter(categories.some((category: { type: string }) => category.type === canonical) ? canonical : 'all');
     loadAllAvailableVehicles();

@@ -1,6 +1,7 @@
 import { useState, useMemo, useSyncExternalStore } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { vehicles, stockOf, EVO_LITE_ID } from "../data/vehicles";
+import { stockOf, EVO_LITE_ID } from "../data/vehicles";
+import { bookingDayPrice, bookingVehicles } from "../data/bookingVehicles";
 import { getBookingDates, usesCalendarDay } from "../data/bookingDates";
 import { useLanguage } from "../context/LanguageContext";
 import CustomSelect from "../component/CustomSelect";
@@ -18,13 +19,6 @@ const subscribeBookingClock = (update: () => void) => {
   const timer = window.setInterval(update, 30_000);
   return () => window.clearInterval(timer);
 };
-function bookingPriority(id: string) {
-  if (id === EVO_LITE_ID) return 0;
-  return id.startsWith("xe-dap-phoenix-") ? 1 : 2;
-}
-const bookingVehicles = [...vehicles].sort((a, b) => bookingPriority(a.id) - bookingPriority(b.id));
-const dayPrice = (day1: string) => parseInt(day1.split("/")[0].replace(/\D/g, ""));
-
 export default function BookingPage() {
   const { language } = useLanguage();
   const L = (vi: string, en: string) => (language === "EN" ? en : vi);
@@ -48,16 +42,16 @@ export default function BookingPage() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [error, setError] = useState("");
 
-  const selectedVehicleData = useMemo(() => vehicles.find((v) => v.id === selectedVehicle), [selectedVehicle]);
+  const selectedVehicleData = useMemo(() => bookingVehicles.find((v) => v.id === selectedVehicle), [selectedVehicle]);
   const dates = getBookingDates(startDate, days, Number(windowStart), selectedVehicle);
   const formData = { ...form0, pickupDate: dates?.pickupDate ?? "", dropoffDate: dates?.dropoffDate ?? "" };
   const set = (k: string, v: string) => setForm0((p) => ({ ...p, [k]: v }));
-  const maxQty = stockOf(selectedVehicle);
+  const maxQty = selectedVehicleData ? stockOf(selectedVehicleData.modelId) : 0;
   const qty = Math.min(parseInt(formData.quantity) || 1, Math.max(1, maxQty));
 
   const calculateTotalEstimate = () => {
     if (!startDate || !selectedVehicleData) return { total: 0, base: 0, overtime: 0, overtimeHours: 0 };
-    const total = days * dayPrice(selectedVehicleData.pricing.day1) * qty;
+    const total = days * bookingDayPrice(selectedVehicleData) * qty;
     return { total, base: total, overtime: 0, overtimeHours: 0 };
   };
   const est = calculateTotalEstimate();
@@ -129,8 +123,8 @@ export default function BookingPage() {
     executeBooking();
   };
 
-  const vName = (v: (typeof vehicles)[number]) => (language === "EN" && v.nameEn ? v.nameEn : v.name);
-  const priceOf = (v: (typeof vehicles)[number]) => (!SHOW_PRICE ? contactLabel(language) : language === "EN" ? v.pricingEn.day1 : v.pricing.day1);
+  const vName = (v: (typeof bookingVehicles)[number]) => (language === "EN" && v.nameEn ? v.nameEn : v.name);
+  const priceOf = (v: (typeof bookingVehicles)[number]) => (!SHOW_PRICE ? contactLabel(language) : language === "EN" ? v.pricingEn.day1 : v.pricing.day1);
   const typeLabel = L(`${days} ngày`, `${days} day${days > 1 ? "s" : ""}`);
 
   if (showSuccess) {
@@ -198,6 +192,7 @@ export default function BookingPage() {
                 <legend><i>1</i> {L("Bạn muốn đi xe nào?", "What would you like to ride?")}</legend>
                 {bookingVehicles.map((v) => {
                   const active = v.id === selectedVehicle;
+                  const stock = stockOf(v.modelId);
                   return (
                     <div
                       className="pick relative"
@@ -214,7 +209,7 @@ export default function BookingPage() {
                         aria-describedby={`booking-details-${v.id}`}
                         onChange={() => {
                           setSelectedVehicle(v.id);
-                          set("quantity", String(Math.min(qty, Math.max(1, stockOf(v.id)))));
+                          set("quantity", String(Math.min(qty, Math.max(1, stock))));
                         }}
                       />
                       <label
@@ -230,7 +225,7 @@ export default function BookingPage() {
                           <small style={{ color: "var(--red-text)", fontWeight: 600 }}>{L("⚠ Cần giấy phép lái xe", "⚠ Driving licence required")}</small>
                         )}
                         <small><strong>{priceOf(v)}</strong></small>
-                        <small style={{ color: stockOf(v.id) <= 3 ? "var(--red-text)" : "var(--jungle)", fontWeight: 600 }}>{L(`Còn ${stockOf(v.id)} xe`, `${stockOf(v.id)} available`)}</small>
+                        <small style={{ color: stock <= 3 ? "var(--red-text)" : "var(--jungle)", fontWeight: 600 }}>{L(`Còn ${stock} xe`, `${stock} available`)}</small>
                       </div>
                       {active ? (
                         <div className="stepper relative z-10">

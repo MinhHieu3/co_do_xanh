@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { SHOW_PRICE, contactLabel } from "../config";
 import { useLanguage } from "../context/LanguageContext";
 import { usesCalendarDay } from "../data/bookingDates";
-import { vehicles } from "../data/vehicles";
+import { bookingVehicles } from "../data/bookingVehicles";
 
 export default function PricingPage() {
   const { language } = useLanguage();
@@ -27,7 +27,7 @@ export default function PricingPage() {
               </tr>
             </thead>
             <tbody>
-              {vehicles.map((vehicle) => (
+              {bookingVehicles.map((vehicle) => (
                 <tr key={vehicle.id} className="border-b border-black/10">
                   <th scope="row" className="p-3 font-semibold">
                     {isEnglish ? vehicle.nameEn ?? vehicle.name : vehicle.name}

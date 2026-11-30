@@ -1,6 +1,7 @@
 import { EVO_LITE_ID } from "./vehicles.ts";
+import { EVO_LITE_TAM_COC_ID } from "./bookingVehicles.ts";
 
-const calendarDayVehicles = new Set([EVO_LITE_ID, "xe-dap-phoenix-nam", "xe-dap-phoenix-nu"]);
+const calendarDayVehicles = new Set([EVO_LITE_ID, EVO_LITE_TAM_COC_ID, "xe-dap-phoenix-nam", "xe-dap-phoenix-nu"]);
 
 export function usesCalendarDay(vehicleId: string) {
   return calendarDayVehicles.has(vehicleId);

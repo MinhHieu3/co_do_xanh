@@ -1,4 +1,5 @@
-import { stockOf, vehicles } from "../src/data/vehicles.ts";
+import { stockOf } from "../src/data/vehicles.ts";
+import { bookingDayPrice, bookingVehicles } from "../src/data/bookingVehicles.ts";
 import { getBookingDates } from "../src/data/bookingDates.ts";
 import { DEFAULT_ORDER_API } from "../src/data/business.ts";
 
@@ -17,7 +18,7 @@ function field(value: unknown, maxLength: number) {
 }
 
 function readBooking(input: Record<string, unknown>, name: string, phone: string) {
-  const vehicle = vehicles.find(({ id }) => id === input.vehicleId);
+  const vehicle = bookingVehicles.find(({ id }) => id === input.vehicleId);
   const days = Number(input.days);
   const quantity = Number(input.quantity);
   const hour = Number(input.windowStart);
@@ -26,7 +27,7 @@ function readBooking(input: Record<string, unknown>, name: string, phone: string
   const delivery = input.pickupLocation === "Giao tận nơi";
   const location = delivery ? field(input.deliveryAddress, 160) : "Tại cửa hàng";
 
-  if (!vehicle || !Number.isInteger(quantity) || quantity < 1 || quantity > stockOf(vehicle.id)
+  if (!vehicle || !Number.isInteger(quantity) || quantity < 1 || quantity > stockOf(vehicle.modelId)
     || !Number.isInteger(days) || days < 1 || days > 14 || ![7, 9, 11, 13, 15, 17].includes(hour)
     || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date < BUSINESS_DATE.format(new Date())
     || !location || (!delivery && input.pickupLocation !== "Tại cửa hàng")) return;
@@ -41,7 +42,7 @@ function readBooking(input: Record<string, unknown>, name: string, phone: string
     type_category: vehicle.name,
     des_1: `Loại hình: Thuê theo ngày. ${notes}`,
   };
-  const total = days * quantity * Number(vehicle.pricing.day1.split("/")[0].replace(/\D/g, ""));
+  const total = days * quantity * bookingDayPrice(vehicle);
   const text = [
     "🆕 ĐƠN ĐẶT XE MỚI",
     `📅 Nhận ${pickupWindow} · trả ${time_end}`,
