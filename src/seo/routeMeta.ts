@@ -8,10 +8,10 @@ import { ENGLISH_HOME } from "./publicPath";
 const toVnd = (s: string) => Number(s.replace(/[^\d]/g, "")) || undefined;
 
 const TITLES: Record<string, [string, string]> = {
-  "/": ["Thuê Xe Máy Điện Ninh Bình | Xe Cố Đô Xanh", "Electric Motorbike Rental Ninh Binh | Xe Cố Đô Xanh"],
-  [ENGLISH_HOME]: ["Thuê Xe Máy Điện Ninh Bình | Xe Cố Đô Xanh", "Electric Motorbike Rental Ninh Binh | Xe Cố Đô Xanh"],
+  "/": ["Thuê Xe Máy Điện Ninh Bình | Xe Cố Đô Xanh", "Electric Scooter Rental in Ninh Binh | Xe Cố Đô Xanh"],
+  [ENGLISH_HOME]: ["Thuê Xe Máy Điện Ninh Bình | Xe Cố Đô Xanh", "Electric Scooter Rental in Ninh Binh | Xe Cố Đô Xanh"],
   "/booking": ["Đặt Thuê Xe Máy Điện Ninh Bình Online | Xe Cố Đô Xanh", "Book Electric Motorbike Ninh Binh | Xe Cố Đô Xanh"],
-  "/pricing": ["Giá Thuê Xe Máy Điện Ninh Bình 1 Ngày | Xe Cố Đô Xanh", "Electric Motorbike Rental Prices Ninh Binh | Xe Cố Đô Xanh"],
+  "/pricing": ["Giá Thuê Xe Điện Ninh Bình, Tam Cốc, Tràng An | Xe Cố Đô Xanh", "Electric Motorbike Rental Prices Ninh Binh | Xe Cố Đô Xanh"],
   "/contact": ["Liên hệ Thuê Xe Máy Điện Ninh Bình | Xe Cố Đô Xanh", "Contact – Electric Motorbike Rental Ninh Binh | Xe Cố Đô Xanh"],
   "/news": ["Cẩm nang Thuê Xe Máy Điện Ninh Bình | Xe Cố Đô Xanh", "Electric Motorbike Rental Ninh Binh – Travel Guides | Xe Cố Đô Xanh"],
   "/doi-pin": ["Bản đồ đổi pin VinFast tại Ninh Bình | Xe Cố Đô Xanh", "VinFast Battery Swap Map in Ninh Binh | Xe Cố Đô Xanh"],
@@ -22,8 +22,8 @@ const TITLES: Record<string, [string, string]> = {
 };
 
 const DESCRIPTIONS: Record<string, [string, string]> = {
-  "/": ["Thuê xe máy điện Ninh Bình từ 120.000đ/ngày. Xe mới, giao tận nơi ở Hoa Lư, Tam Cốc, Tràng An. Giá rõ ràng, gọi 0866 399 986 để đặt xe. Hỗ trợ đặt nhanh.", "Electric motorbike rental in Ninh Binh from VND 120,000/day. New bikes delivered to hotels in Hoa Lu, Tam Coc and Trang An. Clear prices; call +84 866 399 986."],
-  [ENGLISH_HOME]: ["Thuê xe máy điện Ninh Bình từ 120.000đ/ngày. Xe mới, giao tận nơi ở Hoa Lư, Tam Cốc, Tràng An. Giá rõ ràng, gọi 0866 399 986 để đặt xe. Hỗ trợ đặt nhanh.", "Electric motorbike rental in Ninh Binh from VND 120,000/day. New bikes delivered to hotels in Hoa Lu, Tam Coc and Trang An. Clear prices; call +84 866 399 986."],
+  "/": ["Thuê xe máy điện VinFast từ 150.000đ/ngày và xe đạp trợ lực Phoenix từ 120.000đ/ngày tại Ninh Bình. Xem giá theo khu vực, nhận tại Hoa Lư hoặc hẹn giao xe.", "Rent a VinFast electric scooter from VND 150,000/day or a Phoenix e-bike from VND 120,000/day. Pick up in Hoa Lu or arrange delivery in Ninh Binh."],
+  [ENGLISH_HOME]: ["Thuê xe máy điện VinFast từ 150.000đ/ngày và xe đạp trợ lực Phoenix từ 120.000đ/ngày tại Ninh Bình. Xem giá theo khu vực, nhận tại Hoa Lư hoặc hẹn giao xe.", "Rent a VinFast electric scooter from VND 150,000/day or a Phoenix e-bike from VND 120,000/day. Pick up in Hoa Lu or arrange delivery in Ninh Binh."],
   "/booking": ["Chọn xe, ngày thuê và gửi yêu cầu đặt xe máy điện tại Ninh Bình trong vài phút. Giao xe tận khách sạn, không cần đặt cọc.", "Choose your electric motorbike, rental dates and location. We deliver to your hotel in Ninh Binh. No deposit, pay on delivery."],
   "/pricing": ["Bảng giá thuê xe tại Ninh Bình theo khu vực. Evo Lite từ 150.000đ/ngày, xe đạp trợ lực Phoenix từ 120.000đ/ngày.", "Rental prices by area in Ninh Binh. Evo Lite from 150,000 VND/day and Phoenix e-bikes from 120,000 VND/day."],
   "/contact": ["Liên hệ Xe Cố Đô Xanh để thuê xe máy điện tại Ninh Bình. Gọi hotline, gửi tin nhắn hoặc ghé 61 ngõ 281 Đinh Tiên Hoàng; hỗ trợ hằng ngày từ 07:00 đến 22:00.", "Contact Xe Co Do Xanh to rent an electric motorbike in Ninh Binh. Call, message or visit 61 Alley 281 Dinh Tien Hoang. Open daily 07:00\u201322:00."],

@@ -79,6 +79,7 @@ const preloadPages = {
 
 function fill(template, appHtml, meta, route) {
   let html = template
+    .replace("</head>", '  <meta name="robots" content="max-image-preview:large" />\n</head>')
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(meta.title)}</title>`)
     .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${esc(meta.description)}$2`)
     .replace(/(<meta\s+property="og:title"\s+content=")[^"]*(")/, `$1${esc(meta.title)}$2`)

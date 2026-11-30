@@ -46,8 +46,16 @@ export default function ArticlePage() {
           <h2>{c.conclusionHeading ?? L("Kết luận", "The takeaway")}</h2>
           <p>{c.conclusion}</p>
         </section>
+        {a.resources && (
+          <ul>
+            {a.resources.map((resource) => (
+              <li key={resource.href}><a href={resource.href}>{resource[lang]}</a></li>
+            ))}
+          </ul>
+        )}
         <p style={{ marginTop: 32, display: "flex", gap: 18, flexWrap: "wrap", alignItems: "center" }}>
           <Link className="btn" to="/booking">{L("Đặt xe ngay", "Book your ride")}</Link>
+          <Link className="link-arrow" to="/pricing">{L("Xem bảng giá theo khu vực", "See rental prices by area")}</Link>
           <Link className="link-arrow" to="/news">{L("Tất cả bài viết", "All articles")}</Link>
         </p>
       </div>

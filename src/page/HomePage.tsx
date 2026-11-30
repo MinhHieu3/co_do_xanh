@@ -154,6 +154,11 @@ export default function HomePage() {
                 <div className="fare" key={f.l}><span>{f.l}</span> <b>{SHOW_PRICE ? startingRate(f.p) : contactLabel(language)}</b> {SHOW_PRICE && <small>{approximateStartingRate(f.u)}</small>}</div>
               ))}
             </div>
+            <p className="hint">
+              <Link className="link-arrow" to="/pricing">
+                {isVietnamese ? "Xem bảng giá theo khu vực" : "See rental prices by area"}
+              </Link>
+            </p>
             <ul className="ticks">
               {h.ticks.map((t: string) => (<li key={t}><Tick /> {t}</li>))}
             </ul>

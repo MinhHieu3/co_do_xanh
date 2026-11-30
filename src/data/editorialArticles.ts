@@ -9,6 +9,7 @@ export type EditorialArticle = {
     date: string;
     modified: string;
     category: { VI: string; EN: string };
+    resources?: { href: string; VI: string; EN: string }[];
     VI: EditorialLanguage;
     EN: EditorialLanguage;
 };
@@ -248,13 +249,17 @@ export const articles: EditorialArticle[] = [
     },
     {
         slug: "lich-trinh-tam-coc-trang-an-1-ngay",
-        image: "/ebike/img/place-trang-an-640.webp",
-        imageWidth: 640,
-        imageHeight: 480,
-        thumbnail: { path: "/ebike/img/place-trang-an-400.webp", width: 400 },
+        image: "/ebike/img/road-1600.webp",
+        imageWidth: 1600,
+        imageHeight: 900,
+        thumbnail: { path: "/ebike/img/road-900.webp", width: 900 },
         date: "2026-10-08",
-        modified: "2026-10-15",
+        modified: "2026-11-30",
         category: { VI: "Cẩm nang du lịch", EN: "Travel guide" },
+        resources: [
+            { href: "https://www.google.com/maps/dir/?api=1&origin=Tam+Coc+Boat+Wharf%2C+Ninh+Binh&destination=Trang+An+Boat+Wharf%2C+Ninh+Binh", VI: "Xem đường từ bến Tam Cốc đến bến Tràng An", EN: "Directions from Tam Coc pier to Trang An pier" },
+            { href: "https://vietnam.travel/vi/things-to-do/guide-boat-tours-ninh-binh/", VI: "Cẩm nang đi thuyền của Vietnam Tourism", EN: "Vietnam Tourism’s guide to the boat tours" },
+        ],
         VI: {
             title: "Một ngày ở Tam Cốc, Tràng An và Hang Múa: xếp lịch thế nào để đỡ vội?",
             desc: "Lịch trình tham khảo một ngày tại Ninh Bình, cách gom điểm theo khu vực, dự trù thời gian và chọn xe phù hợp cho từng chặng.",
@@ -269,7 +274,7 @@ export const articles: EditorialArticle[] = [
                 {
                     h: "Cuối buổi sáng: chọn một điểm gần thay vì thêm nhiều điểm", p: [
                         "Sau hoạt động đầu tiên, hãy chọn Bích Động hoặc một điểm dừng ăn trưa, thay vì cố đi qua mọi địa danh lân cận. Bích Động phù hợp với nhịp tham quan chậm; cần lưu ý trang phục và quy tắc ứng xử tại khu vực chùa.",
-                        "Khoảng cách di chuyển giữa các điểm nhìn trên bản đồ thường ngắn, nhưng thời gian gửi xe, đi bộ, chờ lượt và nghỉ chân vẫn cần được tính vào lịch. Dự trù một khoảng đệm giúp chuyến đi bớt căng thẳng nếu gặp đông khách hoặc mưa."
+                        "Tính từ bến thuyền Tam Cốc, Bích Động cách khoảng 3 km, Hang Múa khoảng 5 km và bến Tràng An khoảng 10 km. Đây là quãng đường tham khảo một chiều. Nếu ghé nhiều điểm, hãy mở chỉ đường và cộng cả chặng quay về. Khi đến bến Tam Cốc hoặc Tràng An, đi theo biển chỉ dẫn khu gửi xe và hỏi nhân viên chỗ để xe máy hoặc xe đạp trước khi vào mua vé."
                     ]
                 },
                 {
@@ -281,7 +286,7 @@ export const articles: EditorialArticle[] = [
                 {
                     h: "Di chuyển bằng xe điện: tính cả quãng đường quay về", p: [
                         "Đừng chỉ cộng quãng đường giữa các điểm; hãy tính cả hành trình từ nơi lưu trú tới điểm đầu, chặng quay về và các đoạn đi nhầm hoặc đổi kế hoạch. Mức pin sử dụng thay đổi theo tải trọng, tốc độ, địa hình và dòng xe. Hỏi rõ phạm vi hoạt động tham khảo của mẫu xe được giao và phương án hỗ trợ nếu pin xuống thấp.",
-                        "Xe đạp trợ lực hợp với chặng ngắn và nhịp đi chậm; xe máy điện có thể thuận tiện hơn nếu lịch trình trải rộng. Trước khi đi, kiểm tra phanh, lốp, đèn và mức pin, đồng thời lưu số liên hệ của đơn vị cho thuê. Không nên cố tiếp tục hành trình khi xe có dấu hiệu bất thường."
+                        "Phoenix trợ lực phù hợp nếu bạn muốn đạp thong thả quanh Tam Cốc và Bích Động. Evo Lite thuận tiện hơn nếu bạn ghép thêm Hang Múa và bến Tràng An trong cùng ngày. Trước khi đi, kiểm tra phanh, lốp, đèn và mức pin, đồng thời lưu số liên hệ của đơn vị cho thuê. Không nên cố tiếp tục hành trình khi xe có dấu hiệu bất thường."
                     ]
                 },
                 {
@@ -307,7 +312,7 @@ export const articles: EditorialArticle[] = [
                 {
                     h: "Late morning: choose one nearby stop", p: [
                         "After the first activity, choose Bich Dong or a relaxed lunch stop rather than trying to cover every nearby attraction. Bich Dong suits a slower visit; dress and behave respectfully around the pagoda.",
-                        "Map distances can look short, but parking, walking, queues and rest breaks all take time. Leaving a buffer makes the day less stressful if the area is busy or rain arrives."
+                        "From Tam Coc boat pier, Bich Dong is about 3 km, Mua Cave about 5 km and Trang An pier about 10 km. These are approximate one-way distances. Follow the parking signs near each pier and ask staff where to leave a scooter or bicycle before joining the ticket queue."
                     ]
                 },
                 {
@@ -319,7 +324,7 @@ export const articles: EditorialArticle[] = [
                 {
                     h: "On an electric vehicle, plan the return journey too", p: [
                         "Do not count only the distance between attractions. Include the trip from your accommodation, the return leg and possible detours. Usable battery range varies with load, speed, terrain and vehicle model. Ask about the supplied model's expected range and what support is available if the battery runs low.",
-                        "A pedal-assist e-bike can suit shorter, slower routes; an electric motorbike may be more practical when stops are spread out. Check brakes, tyres, lights and battery before leaving, and save the rental provider's contact details. Stop if the vehicle behaves unusually."
+                        "Choose a Phoenix e-bike for a relaxed ride around Tam Coc and Bich Dong. An Evo Lite is more practical if you plan to add Mua Cave and Trang An pier on the same day. Check brakes, tyres, lights and battery before leaving, and save the rental provider's contact details. Stop if the vehicle behaves unusually."
                     ]
                 },
                 {
