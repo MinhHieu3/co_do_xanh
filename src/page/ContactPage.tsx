@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import toast from "react-hot-toast";
+import PhoneLinks from "../component/PhoneLinks";
 
 export default function ContactPage() {
   const { language } = useLanguage();
   const L = (vi: string, en: string) => (language === "EN" ? en : vi);
-  const phoneNumber = import.meta.env.VITE_PHONE_NUMBER || "0866399986";
   const [formData, setFormData] = useState({ name: "", phone: "", subject: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -80,7 +80,7 @@ export default function ContactPage() {
                 <div className="ticket">
                   <div className="ticket-top"><small>{L("Liên hệ trực tiếp", "Reach us directly")}</small><b>Xe Cố Đô Xanh</b></div>
                   <div className="ticket-body">
-                    <div className="row"><span>Hotline</span><span><a href={`tel:${phoneNumber}`}>{phoneNumber}</a></span></div>
+                    <div className="row"><span>Hotline</span><span><PhoneLinks /></span></div>
                     <div className="row"><span>Email</span><span><a href="mailto:hieubyi@gmail.com">hieubyi@gmail.com</a></span></div>
                     <div className="row"><span>{L("Giờ làm việc", "Hours")}</span><span>07:00 - 22:00</span></div>
                     <div className="row"><span>{L("Địa chỉ", "Address")}</span><span>Số 61, Ngõ 281, Đường Đinh Tiên Hoàng, Phường Hoa Lư, TP. Ninh Bình</span></div>

@@ -4,13 +4,14 @@ import { useLanguage } from "../context/LanguageContext";
 import { Link } from "react-router-dom";
 import { ebikeContent } from "../data/ebikeContent";
 import { BUSINESS } from "../data/business";
+import PhoneLinks from "./PhoneLinks";
+import { PRIMARY_PHONE_LINK } from "../config";
 // import { BrandMark } from "./Header";
 
 export default function Footer() {
   const { language } = useLanguage();
   const f = ebikeContent[language as "VI" | "EN"].foot;
   const zaloNumber = import.meta.env.VITE_ZALO_NUMBER || "0866399986";
-  const phoneNumber = import.meta.env.VITE_PHONE_NUMBER || BUSINESS.phone;
   const messengerUrl = import.meta.env.VITE_MESSENGER_URL || "https://www.facebook.com/profile.php?id=61593578486189";
   const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER || "84866399986";
 
@@ -21,7 +22,7 @@ export default function Footer() {
         <meta itemProp="name" content={BUSINESS.name} />
         <meta itemProp="image" content="https://xecodoxanh.com/og-image.png" />
         <meta itemProp="url" content={BUSINESS.url} />
-        <meta itemProp="priceRange" content="120.000đ - 150.000đ / ngày" />
+        <meta itemProp="priceRange" content="120.000đ - 200.000đ / ngày" />
         <link itemProp="sameAs" href={BUSINESS.mapsUrl} />
         <div className="wrap">
           <div className="foot-grid">
@@ -29,7 +30,7 @@ export default function Footer() {
               {/* <Link className="brand" to="/" aria-label={`${BRAND.top} ${BRAND.sub}`}><BrandMark /></Link> */}
               <p style={{ margin: "16px 0 0", maxWidth: "36ch" }} itemProp="description">{f.about}</p>
               <p style={{ margin: "12px 0 0" }}>
-                <a href={`tel:${phoneNumber}`} itemProp="telephone">{phoneNumber}</a>
+                <PhoneLinks itemProp="telephone" />
                 <br />
                 <a href="mailto:hieubyi@gmail.com" itemProp="email">hieubyi@gmail.com</a>
               </p>
@@ -59,7 +60,7 @@ export default function Footer() {
                 <li><b>Zalo</b> <a href={`https://zalo.me/${zaloNumber}`} target="_blank" rel="noreferrer">{zaloNumber}</a></li>
                 <li><b>WhatsApp</b> <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer">+{whatsappNumber}</a></li>
                 <li><b>Messenger</b> <a href={messengerUrl} target="_blank" rel="noreferrer">Xe Cố Đô Xanh</a></li>
-                <li><b>{language === "EN" ? "Phone" : "Điện thoại"}</b> <a href={`tel:${phoneNumber}`}>{phoneNumber}</a></li>
+                <li><b>{language === "EN" ? "Phone" : "Điện thoại"}</b> <PhoneLinks /></li>
               </ul>
             </div>
           </div>
@@ -69,7 +70,7 @@ export default function Footer() {
 
       {/* Floating contact buttons */}
       <div className="eb-fab">
-        <a href={`tel:${phoneNumber.split(/[|-]/)[0].trim()}`} className="eb-fab-btn" style={{ background: "#c63d2f" }} aria-label="Phone"><Phone size={20} /></a>
+        <a href={PRIMARY_PHONE_LINK} className="eb-fab-btn" style={{ background: "#c63d2f" }} aria-label="Phone"><Phone size={20} /></a>
         <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer" className="eb-fab-btn" style={{ background: "#25D366" }} aria-label="WhatsApp"><WhatsappIcon size={22} className="fill-current" /></a>
         <a href={messengerUrl} target="_blank" rel="noreferrer" className="eb-fab-btn" style={{ background: "#0088ff" }} aria-label="Messenger"><MessengerIcon size={22} className="fill-current" /></a>
         <a href={`https://zalo.me/${zaloNumber}`} target="_blank" rel="noreferrer" className="eb-fab-btn" style={{ background: "#0054cc" }} aria-label="Zalo"><ZaloIcon size={22} className="fill-current" /></a>

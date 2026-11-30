@@ -60,7 +60,7 @@ const en: Content = {
     lead: "You can, and many people do. But rental bikes here are often old and poorly maintained. Here is the real difference.",
     head: ["Petrol scooter, shop or hotel", BRAND.top + " " + BRAND.sub], lThem: "Shop / hotel", lUs: "With us",
     rows: [
-      ["Price per day", SHOW_PRICE ? "About 150,000 VND, plus petrol" : "Plus petrol", SHOW_PRICE ? `Electric motorbike ${PRICE.moto} VND, e-bike ${PRICE.ebike} VND per day. From 150,000 VND` : "Contact us for prices. From 150,000 VND"],
+      ["Price per day", SHOW_PRICE ? "About 150,000 VND, plus petrol" : "Plus petrol", SHOW_PRICE ? `Electric motorbikes from ${PRICE.moto} VND/day, e-bikes from ${PRICE.ebike} VND/day.` : "Contact us for prices."],
       ["Getting it", "Whatever the hotel has left, or find a shop, haggle and ride it back yourself", "Delivered to where you stay in the morning, collected in the evening"],
       // ["Knowing where to go", "A key and a goodbye. The rest is up to you", "A guide on your phone: itinerary ready, stories of every place, one-tap help"],
       ["Passport / ID", "Often kept as a deposit", "Just a photo. Your passport / ID stays with you, no deposit"],

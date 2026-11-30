@@ -103,6 +103,9 @@ export default function HomePage() {
   }, []);
 
   const h = c.hero;
+  const isVietnamese = language === "VI";
+  const startingRate = (price: string) => isVietnamese ? `Từ ${price.replaceAll(",", ".")}đ/ngày` : `From ${price} VND / day`;
+  const approximateStartingRate = (price: string) => isVietnamese ? `Từ khoảng US$${price}/ngày` : `From about US$${price} per day`;
   const fares = [
     { l: h.moto, p: PRICE.moto, u: PRICE.motoUsd },
     { l: h.ebike, p: PRICE.ebike, u: PRICE.ebikeUsd },
@@ -148,7 +151,7 @@ export default function HomePage() {
           <div className="hero-b">
             <div className="fares">
               {fares.map((f) => (
-                <div className="fare" key={f.l}><span>{f.l}</span> <b>{SHOW_PRICE ? `${f.p} ${language === "VI" ? "/Ngày" : "VND / day"}` : contactLabel(language)}</b> {SHOW_PRICE && <small>{h.perDay}{f.u}</small>}</div>
+                <div className="fare" key={f.l}><span>{f.l}</span> <b>{SHOW_PRICE ? startingRate(f.p) : contactLabel(language)}</b> {SHOW_PRICE && <small>{approximateStartingRate(f.u)}</small>}</div>
               ))}
             </div>
             <ul className="ticks">
@@ -186,12 +189,11 @@ export default function HomePage() {
           <div className="rides">
             {rideImgs.map((r, i) => {
               const hasRegionalRate = rideIds[i] === EVO_LITE_ID || rideIds[i] === PHOENIX_BOOKING_ID;
-              const isVietnamese = language === "VI";
               const dailyRate = hasRegionalRate
-                ? (isVietnamese ? `Từ ${prices[i].replaceAll(",", ".")}đ/ngày` : `From ${prices[i]} VND / day`)
+                ? startingRate(prices[i])
                 : `${prices[i]} ${isVietnamese ? "/Ngày" : "VND / day"}`;
               const usdRate = hasRegionalRate
-                ? (isVietnamese ? `Từ khoảng US$${usd[i]}/ngày` : `From about US$${usd[i]} per day`)
+                ? approximateStartingRate(usd[i])
                 : `${c.rides.perDay}${usd[i]}`;
               return (
               <article className="ride" key={r.q}>
