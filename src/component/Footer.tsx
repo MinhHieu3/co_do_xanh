@@ -47,6 +47,7 @@ export default function Footer() {
               <h2>{f.site}</h2>
               <ul>
                 <li><Link to="/booking">{f.links[0]}</Link></li>
+                <li><Link to="/pricing">{language === "EN" ? "Rental prices by area" : "Bảng giá thuê xe theo khu vực"}</Link></li>
                 <li><Link to="/news">{f.links[1]}</Link></li>
                 <li><Link to="/contact">{f.links[2]}</Link></li>
                 <li><Link to="/doi-pin">{language === "VI" ? "Bản đồ đổi pin" : "Battery swap map"}</Link></li>

@@ -55,5 +55,12 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/index-en.html",
+      "destination": "/index-en",
+      "permanent": true
+    }
   ]
 }

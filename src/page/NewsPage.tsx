@@ -1,10 +1,13 @@
 import { Link } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext";
 import { articles } from "../data/articles";
+import { rentalGuide } from "../data/editorialArticles";
 
 export default function NewsPage() {
   const { language } = useLanguage();
-  const lang = (language === "EN" ? "EN" : "VI") as "VI" | "EN";
+  const english = language === "EN";
+  const lang = english ? "EN" : "VI";
+  const guide = english ? rentalGuide.EN : rentalGuide;
 
   return (
     <>
@@ -16,6 +19,11 @@ export default function NewsPage() {
             {lang === "EN"
               ? "Routes, prices and itineraries for renting an electric motorbike and exploring Ninh Binh."
               : "Lịch trình, giá thuê và kinh nghiệm khi thuê xe máy điện khám phá Ninh Bình."}
+          </p>
+          <p>
+            <Link className="link-arrow" to="/news/kinh-nghiem-thue-xe-may-dien-ninh-binh">
+              {guide.title}
+            </Link>
           </p>
         </div>
       </div>

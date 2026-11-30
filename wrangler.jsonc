@@ -9,7 +9,10 @@
     "run_worker_first": [
       "/admin",
       "/admin/*",
-      "/google*.html"
+      "/google*.html",
+      "/index-en.html",
+      "/index-en/",
+      "/news/"
     ]
   },
   "workers_dev": true,
