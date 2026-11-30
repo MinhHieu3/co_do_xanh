@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext";
 import { ebikeContent, PRICE } from "../data/ebikeContent";
+import { EVO_LITE_ID } from "../data/vehicles";
 import { SHOW_PRICE, contactLabel } from "../config";
 
 const Tick = () => (
@@ -107,7 +108,7 @@ export default function HomePage() {
   ];
   const prices = [PRICE.moto, PRICE.ebike, PRICE.moto, PRICE.moto];
   const usd = [PRICE.motoUsd, PRICE.ebikeUsd, PRICE.motoUsd, PRICE.motoUsd];
-  const rideIds = ["vinfast-evo-lite", "xe-dap-phoenix-nam", "vinfast-evo", "vinfast-feliz-2"];
+  const rideIds = [EVO_LITE_ID, "xe-dap-phoenix-nam", "vinfast-evo", "vinfast-feliz-2"];
   const rideImgs = [
     { s: "/ebike/img/ride-evo-lite-640.webp", s2: "/ebike/img/ride-evo-lite-720.webp", s3: "/ebike/img/ride-evo-lite-1100.webp", w: 1100, h: 911, alt: "VinFast Evo Lite", q: "motorbike" },
     { s: "/ebike/img/phoenix-pair-640.webp", s2: "/ebike/img/phoenix-pair-720.webp", s3: "/ebike/img/phoenix-pair-1100.webp", w: 1100, h: 688, alt: "Phoenix electric bicycles", q: "ebike" },
@@ -183,7 +184,17 @@ export default function HomePage() {
           </div>
           <div className="rides">
             {/* Thứ tự hiển thị: xe máy điện trước, xe đạp trợ lực (index 1) cuối cùng */}
-            {[0, 2, 3, 1].map((i) => rideImgs[i]).map((r, pos) => { const i = [0, 2, 3, 1][pos]; return (
+            {[0, 2, 3, 1].map((i) => {
+              const r = rideImgs[i];
+              const isEvoLite = rideIds[i] === EVO_LITE_ID;
+              const isVietnamese = language === "VI";
+              const dailyRate = isEvoLite
+                ? (isVietnamese ? `Từ ${prices[i].replaceAll(",", ".")}đ/ngày` : `From ${prices[i]} VND / day`)
+                : `${prices[i]} ${isVietnamese ? "/Ngày" : "VND / day"}`;
+              const usdRate = isEvoLite
+                ? (isVietnamese ? `Từ khoảng US$${usd[i]}/ngày` : `From about US$${usd[i]} per day`)
+                : `${c.rides.perDay}${usd[i]}`;
+              return (
               <article className="ride" key={r.q}>
                 <img src={r.s} srcSet={`${r.s} 640w, ${r.s2} 720w, ${r.s3} 1100w`} sizes="(min-width: 820px) 520px, 92vw" width={r.w} height={r.h} alt={r.alt} loading="lazy" decoding="async" style={i >= 2 ? { objectFit: "cover" } : undefined} />
                 <div className="ride-body">
@@ -196,7 +207,7 @@ export default function HomePage() {
                   <p className="goodfor"><b>{c.rides.good[0]}</b> {c.rides.good[i + 1]}</p>
                 </div>
                 <div className="ride-foot">
-                  <div className="price"><b>{SHOW_PRICE ? `${prices[i]} ${language === "VI" ? "/Ngày" : "VND / day"}` : contactLabel(language)}</b>{SHOW_PRICE && <span>{c.rides.perDay}{usd[i]}</span>}</div>
+                  <div className="price"><b>{SHOW_PRICE ? dailyRate : contactLabel(language)}</b>{SHOW_PRICE && <span>{usdRate}</span>}</div>
                   <Link className="btn btn-sm" to="/booking" state={{ selectedVehicle: rideIds[i] }}>{c.rides.book}</Link>
                 </div>
               </article>
