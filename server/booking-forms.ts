@@ -1,5 +1,5 @@
 import { stockOf } from "../src/data/vehicles.ts";
-import { bookingDayPrice, bookingVehicles } from "../src/data/bookingVehicles.ts";
+import { bookingDayPrice, findBookingVehicle } from "../src/data/bookingVehicles.ts";
 import { getBookingDates } from "../src/data/bookingDates.ts";
 import { DEFAULT_ORDER_API } from "../src/data/business.ts";
 
@@ -18,7 +18,7 @@ function field(value: unknown, maxLength: number) {
 }
 
 function readBooking(input: Record<string, unknown>, name: string, phone: string) {
-  const vehicle = bookingVehicles.find(({ id }) => id === input.vehicleId);
+  const vehicle = findBookingVehicle(input.vehicleId);
   const days = Number(input.days);
   const quantity = Number(input.quantity);
   const hour = Number(input.windowStart);

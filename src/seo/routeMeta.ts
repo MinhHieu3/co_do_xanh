@@ -1,4 +1,5 @@
 import { ebikeContent } from "../data/ebikeContent";
+import { bookingVehicles } from "../data/bookingVehicles";
 import { vehicles } from "../data/vehicles";
 import { BUSINESS } from "../data/business";
 
@@ -23,7 +24,7 @@ const DESCRIPTIONS: Record<string, [string, string]> = {
   "/": ["Thuê xe máy điện Ninh Bình từ 120.000đ/ngày. Xe mới, giao tận nơi ở Hoa Lư, Tam Cốc, Tràng An. Giá rõ ràng, gọi 0866 399 986 để đặt xe. Hỗ trợ đặt nhanh.", "Electric motorbike rental in Ninh Binh from VND 120,000/day. New bikes delivered to hotels in Hoa Lu, Tam Coc and Trang An. Clear prices; call +84 866 399 986."],
   "/index-en.html": ["Thuê xe máy điện Ninh Bình từ 120.000đ/ngày. Xe mới, giao tận nơi ở Hoa Lư, Tam Cốc, Tràng An. Giá rõ ràng, gọi 0866 399 986 để đặt xe. Hỗ trợ đặt nhanh.", "Electric motorbike rental in Ninh Binh from VND 120,000/day. New bikes delivered to hotels in Hoa Lu, Tam Coc and Trang An. Clear prices; call +84 866 399 986."],
   "/booking": ["Chọn xe, ngày thuê và gửi yêu cầu đặt xe máy điện tại Ninh Bình trong vài phút. Giao xe tận khách sạn, không cần đặt cọc.", "Choose your electric motorbike, rental dates and location. We deliver to your hotel in Ninh Binh. No deposit, pay on delivery."],
-  "/pricing": ["Bảng giá thuê xe máy điện Ninh Bình: 150.000đ/ngày, xe đạp điện 120.000đ/ngày. Bảo gồm mũ bảo hiểm, áo mưa, sạc. Không phí giao xe.", "Electric motorbike rental prices in Ninh Binh: from 120,000 VND/day. Includes helmets, raincoats and charger. Free delivery to your hotel."],
+  "/pricing": ["Bảng giá thuê xe tại Ninh Bình theo khu vực. Evo Lite từ 150.000đ/ngày, xe đạp trợ lực Phoenix từ 120.000đ/ngày.", "Rental prices by area in Ninh Binh. Evo Lite from 150,000 VND/day and Phoenix e-bikes from 120,000 VND/day."],
   "/contact": ["Liên hệ Xe Cố Đô Xanh để thuê xe máy điện tại Ninh Bình. Gọi hotline, gửi tin nhắn hoặc ghé 61 ngõ 281 Đinh Tiên Hoàng; hỗ trợ hằng ngày từ 07:00 đến 22:00.", "Contact Xe Co Do Xanh to rent an electric motorbike in Ninh Binh. Call, message or visit 61 Alley 281 Dinh Tien Hoang. Open daily 07:00\u201322:00."],
   "/news": ["Cẩm nang thuê xe máy điện Ninh Bình: lịch trình, giá thuê và kinh nghiệm khám phá các điểm du lịch.", "Electric motorbike rental guides for Ninh Binh: routes, prices and travel tips for Tam Coc, Trang An and Hoa Lu."],
   "/doi-pin": ["Tra cứu địa chỉ các tủ đổi pin xe máy điện VinFast trong tỉnh Ninh Bình. Tìm điểm gần bạn và mở chỉ đường trên Google Maps.", "Find VinFast electric motorbike battery swap stations across Ninh Binh Province. Search addresses, find nearby stations and get directions."],
@@ -57,7 +58,7 @@ export function getRouteMeta(path: string, isEnglish: boolean): RouteMeta {
   if (path === "/" || path === "/index-en.html" || path === "/pricing") {
     schemas.push({
       "@context": "https://schema.org",
-      "@graph": vehicles.map((v) => {
+      "@graph": (path === "/pricing" ? bookingVehicles : vehicles).map((v) => {
         const price = toVnd(v.pricing.day1);
         const name = isEnglish && v.nameEn ? v.nameEn : v.name;
         const specs = isEnglish ? v.specsEn : v.specs;

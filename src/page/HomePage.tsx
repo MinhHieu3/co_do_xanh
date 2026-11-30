@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext";
 import { ebikeContent, PRICE } from "../data/ebikeContent";
+import { PHOENIX_BOOKING_ID } from "../data/bookingVehicles";
 import { EVO_LITE_ID } from "../data/vehicles";
 import { SHOW_PRICE, contactLabel } from "../config";
 
@@ -108,7 +109,7 @@ export default function HomePage() {
   ];
   const prices = [PRICE.moto, PRICE.ebike, PRICE.moto, PRICE.moto];
   const usd = [PRICE.motoUsd, PRICE.ebikeUsd, PRICE.motoUsd, PRICE.motoUsd];
-  const rideIds = [EVO_LITE_ID, "xe-dap-phoenix-nam", "vinfast-evo", "vinfast-feliz-2"];
+  const rideIds = [EVO_LITE_ID, PHOENIX_BOOKING_ID, "vinfast-evo", "vinfast-feliz-2"];
   const rideImgs = [
     { s: "/ebike/img/ride-evo-lite-640.webp", s2: "/ebike/img/ride-evo-lite-720.webp", s3: "/ebike/img/ride-evo-lite-1100.webp", w: 1100, h: 911, alt: "VinFast Evo Lite", q: "motorbike" },
     { s: "/ebike/img/phoenix-pair-640.webp", s2: "/ebike/img/phoenix-pair-720.webp", s3: "/ebike/img/phoenix-pair-1100.webp", w: 1100, h: 688, alt: "Phoenix electric bicycles", q: "ebike" },
@@ -183,15 +184,13 @@ export default function HomePage() {
             <p className="lead">{c.rides.lead}</p>
           </div>
           <div className="rides">
-            {/* Thứ tự hiển thị: xe máy điện trước, xe đạp trợ lực (index 1) cuối cùng */}
-            {[0, 2, 3, 1].map((i) => {
-              const r = rideImgs[i];
-              const isEvoLite = rideIds[i] === EVO_LITE_ID;
+            {rideImgs.map((r, i) => {
+              const hasRegionalRate = rideIds[i] === EVO_LITE_ID || rideIds[i] === PHOENIX_BOOKING_ID;
               const isVietnamese = language === "VI";
-              const dailyRate = isEvoLite
+              const dailyRate = hasRegionalRate
                 ? (isVietnamese ? `Từ ${prices[i].replaceAll(",", ".")}đ/ngày` : `From ${prices[i]} VND / day`)
                 : `${prices[i]} ${isVietnamese ? "/Ngày" : "VND / day"}`;
-              const usdRate = isEvoLite
+              const usdRate = hasRegionalRate
                 ? (isVietnamese ? `Từ khoảng US$${usd[i]}/ngày` : `From about US$${usd[i]} per day`)
                 : `${c.rides.perDay}${usd[i]}`;
               return (

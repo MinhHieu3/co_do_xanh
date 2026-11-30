@@ -1,7 +1,7 @@
 import { useState, useMemo, useSyncExternalStore } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { stockOf, EVO_LITE_ID } from "../data/vehicles";
-import { bookingDayPrice, bookingVehicles } from "../data/bookingVehicles";
+import { bookingDayPrice, bookingVehicles, findBookingVehicle } from "../data/bookingVehicles";
 import { getBookingDates, usesCalendarDay } from "../data/bookingDates";
 import { useLanguage } from "../context/LanguageContext";
 import CustomSelect from "../component/CustomSelect";
@@ -25,7 +25,7 @@ export default function BookingPage() {
   const location = useLocation();
 
   const [selectedVehicle, setSelectedVehicle] = useState<string>(() =>
-    location.state && (location.state as any).selectedVehicle ? (location.state as any).selectedVehicle : EVO_LITE_ID
+    findBookingVehicle(location.state?.selectedVehicle)?.id ?? EVO_LITE_ID
   );
   const nowMinute = useSyncExternalStore(subscribeBookingClock, bookingMinute, serverBookingMinute);
   const today = nowMinute === null ? "" : businessDate.format(nowMinute * 60_000);
@@ -42,7 +42,7 @@ export default function BookingPage() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [error, setError] = useState("");
 
-  const selectedVehicleData = useMemo(() => bookingVehicles.find((v) => v.id === selectedVehicle), [selectedVehicle]);
+  const selectedVehicleData = useMemo(() => findBookingVehicle(selectedVehicle), [selectedVehicle]);
   const dates = getBookingDates(startDate, days, Number(windowStart), selectedVehicle);
   const formData = { ...form0, pickupDate: dates?.pickupDate ?? "", dropoffDate: dates?.dropoffDate ?? "" };
   const set = (k: string, v: string) => setForm0((p) => ({ ...p, [k]: v }));

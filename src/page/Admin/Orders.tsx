@@ -2,8 +2,18 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Table, Button, Space, Modal, message, Select, Form, Tag, Radio, Input, InputNumber } from 'antd';
 import { Car, CreditCard } from 'lucide-react';
 import { fetchApi } from './api';
-import { bookingVehicles } from '../../data/bookingVehicles';
+import { bookingVehicles, PHOENIX_MODEL_NAME } from '../../data/bookingVehicles';
+import { vehicles } from '../../data/vehicles';
 const qrImage = new URL('../../assets/image/IMG_8501.JPG', import.meta.url).href;
+
+const phoenixCategoryNames = new Set([
+  PHOENIX_MODEL_NAME,
+  ...vehicles.filter(({ id }) => id.startsWith('xe-dap-phoenix-')).map(({ name }) => name),
+]);
+
+function matchesCategory(type: string, filter: string) {
+  return filter === PHOENIX_MODEL_NAME ? phoenixCategoryNames.has(type) : type === filter;
+}
 
 const Orders: React.FC = () => {
   const [data, setData] = useState([]);
@@ -65,8 +75,9 @@ const Orders: React.FC = () => {
       ? record.type_category.replace(/\s*\(Thuê theo ngày\)$/, '').trim()
       : '';
     const canonical = bookingVehicles.find(({ name, nameEn }) => name === requested || nameEn === requested)?.modelName
+      ?? vehicles.find(({ nameEn }) => nameEn === requested)?.name
       ?? (requested === 'Vinfast Feliz S' ? 'Vinfast Feliz II' : requested);
-    setAssignCategoryFilter(categories.some((category: { type: string }) => category.type === canonical) ? canonical : 'all');
+    setAssignCategoryFilter(categories.some((category: { type: string }) => matchesCategory(category.type, canonical)) ? canonical : 'all');
     loadAllAvailableVehicles();
   };
 
@@ -214,8 +225,10 @@ const Orders: React.FC = () => {
     if (assignCategoryFilter === 'all') return true;
     const cat: any = categories.find((c: any) => c.id === v.id_category);
     if (!cat) return false;
-    return cat.type === assignCategoryFilter;
+    return matchesCategory(cat.type, assignCategoryFilter);
   });
+  const assignCategoryOptions = new Set(categories.map((c: { type: string }) => c.type === 'Vinfast Feliz II' ? 'Vinfast Feliz S' : c.type));
+  if (categories.some((c: { type: string }) => phoenixCategoryNames.has(c.type))) assignCategoryOptions.add(PHOENIX_MODEL_NAME);
 
   return (
     <div className="w-full flex flex-col">
@@ -260,8 +273,8 @@ const Orders: React.FC = () => {
             style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}
           >
             <Radio.Button value="all">Tất cả</Radio.Button>
-            {[...new Set(categories.map((c: any) => c.type === 'Vinfast Feliz II' ? 'Vinfast Feliz S' : c.type))].map(type => (
-              <Radio.Button key={type as string} value={type}>{type as string}</Radio.Button>
+            {[...assignCategoryOptions].map(type => (
+              <Radio.Button key={type} value={type}>{type}</Radio.Button>
             ))}
           </Radio.Group>
         </div>

@@ -1,10 +1,9 @@
 import { EVO_LITE_ID } from "./vehicles.ts";
-import { EVO_LITE_TAM_COC_ID } from "./bookingVehicles.ts";
-
-const calendarDayVehicles = new Set([EVO_LITE_ID, EVO_LITE_TAM_COC_ID, "xe-dap-phoenix-nam", "xe-dap-phoenix-nu"]);
+import { findBookingVehicle, PHOENIX_BOOKING_ID } from "./bookingVehicles.ts";
 
 export function usesCalendarDay(vehicleId: string) {
-  return calendarDayVehicles.has(vehicleId);
+  const modelId = findBookingVehicle(vehicleId)?.modelId;
+  return modelId === EVO_LITE_ID || modelId === PHOENIX_BOOKING_ID;
 }
 
 const dateLabel = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC" });
