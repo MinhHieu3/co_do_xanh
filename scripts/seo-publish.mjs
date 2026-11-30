@@ -18,7 +18,9 @@
  */
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from "node:fs";
 import { createSign } from "node:crypto";
-import { articles, rentalGuide } from "../src/data/editorialArticles.ts";
+import { execFileSync } from "node:child_process";
+import { ENGLISH_HOME } from "../src/seo/publicPath.ts";
+import { publicPages } from "../src/seo/publicPages.ts";
 
 const SITE = "https://xecodoxanh.com";
 const HOST = "xecodoxanh.com";
@@ -29,7 +31,6 @@ if (KEY && !/^[a-zA-Z0-9-]{8,128}$/.test(KEY)) {
   console.error("[seo] INDEXNOW_KEY không hợp lệ: cần 8-128 ký tự a-z, A-Z, 0-9 hoặc '-'");
   process.exit(1);
 }
-const TODAY = new Date().toISOString().slice(0, 10);
 
 /** fetch có timeout 15s và thử lại khi lỗi mạng / 5xx / 429 */
 async function http(url, opts = {}, tries = 3) {
@@ -47,41 +48,34 @@ async function http(url, opts = {}, tries = 3) {
 }
 
 /* ---------- 1. Danh sách URL ---------- */
-// Trang tĩnh: khi sửa nội dung trang nào, cập nhật ngày ở đây để bot ping lại trang đó.
-const STATIC_PAGES = [
-  { path: "/", lastmod: "2026-11-05", priority: "1.0", changefreq: "weekly", alt: true },
-  { path: "/index-en.html", lastmod: "2026-11-05", priority: "0.9", changefreq: "weekly", alt: true },
-  { path: "/booking", lastmod: "2026-11-25", priority: "0.8", changefreq: "monthly" },
-  { path: "/pricing", lastmod: "2026-11-25", priority: "0.8", changefreq: "monthly" },
-  { path: "/news", lastmod: "2026-11-25", priority: "0.8", changefreq: "weekly" },
-  { path: "/contact", lastmod: "2026-10-27", priority: "0.7", changefreq: "monthly" },
-  { path: "/doi-pin", lastmod: "2026-11-23", priority: "0.7", changefreq: "weekly" },
-  { path: "/faq", lastmod: "2026-10-15", priority: "0.7", changefreq: "monthly" },
-  { path: "/policy", lastmod: "2026-10-15", priority: "0.4", changefreq: "yearly" },
-  { path: "/privacy", lastmod: "2026-10-15", priority: "0.3", changefreq: "yearly" },
-];
+function gitOutput(args) {
+  try {
+    return execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 3000 }).trim();
+  } catch {
+    return "";
+  }
+}
 
 function collectUrls() {
-  const posts = [
-    ...articles.map((a) => ({ slug: a.slug, date: a.date, lastmod: a.modified })),
-    { slug: "kinh-nghiem-thue-xe-may-dien-ninh-binh", date: rentalGuide.date, lastmod: rentalGuide.modified },
-  ].filter((p) => p.date <= TODAY) // bài hẹn ngày đăng trong tương lai chưa vào sitemap
-    .map((p) => ({ path: `/news/${p.slug}`, lastmod: p.lastmod, priority: "0.7", changefreq: "monthly" }));
-  return [...STATIC_PAGES, ...posts];
+  const withHistory = gitOutput(["rev-parse", "--is-shallow-repository"]) === "false";
+  return publicPages().map(({ path, lastmod, sources }) => {
+    const date = withHistory && sources.length
+      ? gitOutput(["log", "-1", "--format=%cs", "--", ...sources])
+      : "";
+    return { path, lastmod: date > lastmod ? date : lastmod };
+  });
 }
 
 /* ---------- 2. Sitemap ---------- */
 function sitemapXml(urls) {
   const alt = `
     <xhtml:link rel="alternate" hreflang="vi" href="${SITE}/" />
-    <xhtml:link rel="alternate" hreflang="en" href="${SITE}/index-en.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="${SITE}${ENGLISH_HOME}" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/" />`;
   const body = urls
     .map((u) => `  <url>
     <loc>${SITE}${u.path}</loc>
-    <lastmod>${u.lastmod}</lastmod>
-    <changefreq>${u.changefreq}</changefreq>
-    <priority>${u.priority}</priority>${u.alt ? alt : ""}
+    <lastmod>${u.lastmod}</lastmod>${u.path === "/" || u.path === ENGLISH_HOME ? alt : ""}
   </url>`)
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -177,8 +171,14 @@ async function submit() {
   if (!changed.length) return console.log("[seo] Không có URL mới hoặc thay đổi");
   console.log(`[seo] ${changed.length} URL mới/đổi:\n  ${changed.join("\n  ")}`);
 
-  await indexNow(changed);
-  await searchConsoleSubmitSitemap();
+  const submissions = await Promise.allSettled([
+    indexNow(changed),
+    searchConsoleSubmitSitemap(),
+  ]);
+  for (const result of submissions) {
+    if (result.status === "rejected") throw result.reason;
+  }
+  if (!KEY && !process.env.GSC_SERVICE_ACCOUNT_JSON) return;
   if (!DRY) writeFileSync(stateFile, JSON.stringify(live, null, 2));
 }
 

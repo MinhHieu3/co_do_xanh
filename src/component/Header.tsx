@@ -2,6 +2,7 @@ import { MapPin } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext";
 import { ebikeContent, BRAND } from "../data/ebikeContent";
+import { ENGLISH_HOME, publicPath } from "../seo/publicPath";
 
 export function BrandMark() {
   return (
@@ -18,7 +19,10 @@ export default function Header() {
 
   // Xác định link nào đang active
   const activeHash = hash || "";
-  const isHome = pathname === "/" || pathname === "";
+  const path = publicPath(pathname);
+  const isHome = path === "/" || path === ENGLISH_HOME;
+  const home = language === "EN" ? ENGLISH_HOME : "/";
+  const nextLanguage = language === "VI" ? "EN" : "VI";
 
   const hashActive = (h: string) =>
     isHome && activeHash === h ? "page" : undefined;
@@ -28,11 +32,11 @@ export default function Header() {
   return (
     <header className="site-head">
       <div className="wrap">
-        <Link className="brand" to="/" aria-label={`${BRAND.top} ${BRAND.sub}`}><BrandMark /></Link>
+        <Link className="brand" to={home} aria-label={`${BRAND.top} ${BRAND.sub}`}><BrandMark /></Link>
         <nav className="nav" aria-label="Main menu">
-          <Link to="/#day" aria-current={hashActive("#day")}>{c.day}</Link>
-          <Link to="/#rides" aria-current={hashActive("#rides")}>{c.rides}</Link>
-          <Link to="/#reach" aria-current={hashActive("#reach")}>{c.reach}</Link>
+          <Link to={`${home}#day`} aria-current={hashActive("#day")}>{c.day}</Link>
+          <Link to={`${home}#rides`} aria-current={hashActive("#rides")}>{c.rides}</Link>
+          <Link to={`${home}#reach`} aria-current={hashActive("#reach")}>{c.reach}</Link>
           <Link to="/doi-pin" aria-current={pathActive("/doi-pin")}>{swapLabel}</Link>
           <Link to="/faq" aria-current={pathActive("/faq")}>{c.faq}</Link>
           <Link to="/news" aria-current={pathActive("/news")}>{language === "VI" ? "Tin tức" : "News"}</Link>
@@ -42,14 +46,20 @@ export default function Header() {
           <Link className="text-inherit p-2 min-[860px]:hidden" to="/doi-pin" aria-label={swapLabel} aria-current={pathActive("/doi-pin")}>
             <MapPin size={20} aria-hidden="true" />
           </Link>
-          <button
-            type="button"
-            className="btn btn-sm lang-btn"
-            onClick={() => setLanguage(language === "VI" ? "EN" : "VI")}
-            aria-label="Switch language"
-          >
-            {language === "VI" ? "EN" : "VI"}
-          </button>
+          {isHome ? (
+            <Link
+              className="btn btn-sm lang-btn"
+              to={{ pathname: nextLanguage === "EN" ? ENGLISH_HOME : "/", hash }}
+              onClick={() => setLanguage(nextLanguage)}
+              aria-label="Switch language"
+            >
+              {nextLanguage}
+            </Link>
+          ) : (
+            <button type="button" className="btn btn-sm lang-btn" onClick={() => setLanguage(nextLanguage)} aria-label="Switch language">
+              {nextLanguage}
+            </button>
+          )}
           <Link className="btn btn-sm" to="/booking">{c.cta}</Link>
         </div>
       </div>

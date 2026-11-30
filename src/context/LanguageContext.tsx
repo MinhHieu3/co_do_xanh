@@ -1,4 +1,6 @@
-import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
+import { ENGLISH_HOME, publicPath } from '../seo/publicPath';
 
 interface LanguageContextType {
   language: string;
@@ -20,16 +22,25 @@ function subscribeLanguage(listener: () => void) {
 function getBrowserLanguage() {
   const saved = localStorage.getItem('language');
   if (saved === 'VI' || saved === 'EN') return saved;
-  if (window.location.pathname === '/index-en.html') return 'EN';
   return (navigator.language || '').toLowerCase().startsWith('vi') ? 'VI' : 'EN';
 }
 
 export const LanguageProvider = ({ children, initialLanguage }: { children: ReactNode; initialLanguage?: "VI" | "EN" }) => {
-  const language = useSyncExternalStore(
+  const { pathname } = useLocation();
+  const path = publicPath(pathname);
+  const preferredLanguage = useSyncExternalStore(
     subscribeLanguage,
     getBrowserLanguage,
     () => initialLanguage ?? 'VI',
   );
+
+  const pageLanguage = path === '/' ? 'VI' : path === ENGLISH_HOME ? 'EN' : undefined;
+  const language = pageLanguage ?? preferredLanguage;
+  useEffect(() => {
+    if (pageLanguage && localStorage.getItem('language') !== pageLanguage) {
+      localStorage.setItem('language', pageLanguage);
+    }
+  }, [pageLanguage]);
 
   const setLanguage = (lang: string) => {
     localStorage.setItem('language', lang);

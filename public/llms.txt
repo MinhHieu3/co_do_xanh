@@ -5,7 +5,7 @@
 ## Trang chính thức
 
 - [Trang chủ tiếng Việt](https://xecodoxanh.com/): Tổng quan dịch vụ, lựa chọn xe, giá tham khảo, giao nhận và khu vực phục vụ.
-- [Homepage in English](https://xecodoxanh.com/index-en.html): English overview of rental services, vehicle options, indicative prices and delivery.
+- [Homepage in English](https://xecodoxanh.com/index-en): English overview of rental services, vehicle options, indicative prices and delivery.
 - [Đặt xe](https://xecodoxanh.com/booking): Chọn xe và gửi yêu cầu thuê; tình trạng xe cần được xác nhận trực tiếp.
 - [Bảng giá](https://xecodoxanh.com/pricing): Giá và thông tin dịch vụ do doanh nghiệp công bố; hãy xác nhận giá trước khi đặt.
 - [Câu hỏi thường gặp](https://xecodoxanh.com/faq): Thông tin về điều kiện và quy trình thuê xe.

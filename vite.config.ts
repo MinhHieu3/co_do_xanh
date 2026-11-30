@@ -16,6 +16,7 @@ function localFormsApi(mode: string): Plugin {
 export default defineConfig(({ mode }) => ({
   plugins: [react(), localFormsApi(mode)],
   build: {
+    manifest: true,
     rollupOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),

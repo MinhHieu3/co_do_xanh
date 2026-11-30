@@ -2,10 +2,12 @@ import { articles, rentalGuide } from "../data/editorialArticles";
 import { BUSINESS } from "../data/business";
 import guideImage from "../assets/dulich/ninhbinh_slider_1.webp";
 import { getRouteMeta, type RouteMeta } from "./routeMeta";
+import { publicPath } from "./publicPath";
 
 const guidePath = "/news/kinh-nghiem-thue-xe-may-dien-ninh-binh";
 
-export function getEditorialRouteMeta(path: string, isEnglish: boolean): RouteMeta {
+export function getEditorialRouteMeta(pathname: string, isEnglish: boolean): RouteMeta {
+  const path = publicPath(pathname);
   const meta = getRouteMeta(path, isEnglish);
   if (!path.startsWith("/news/")) return meta;
 

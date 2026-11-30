@@ -3,8 +3,16 @@
   "compatibility_date": "2026-11-03",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "404-page",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "run_worker_first": [
+      "/admin",
+      "/admin/*",
+      "/google*.html"
+    ]
   },
   "workers_dev": true,
-  "preview_urls": true
+  "preview_urls": true,
+  "main": "workers/site/index.ts"
 }

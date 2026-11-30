@@ -65,7 +65,7 @@ export default function HomePage() {
       } else if (!cancelScheduled) {
         const start = () => {
           cancelScheduled = undefined;
-          hero.src = "/ebike/video/hero-720.mp4?v=2";
+          hero.src = "/ebike/video/hero-540.mp4?v=3";
           play();
         };
         if ("requestIdleCallback" in window) {
@@ -128,7 +128,7 @@ export default function HomePage() {
             <p className="lead">{h.lead}</p>
             <div className="hero-cta">
               <Link ref={firstBtnRef} className="btn" to="/booking">{h.cta}</Link>
-              <Link className="link-arrow" to="/#day">{h.see}</Link>
+              <Link className="link-arrow" to="#day">{h.see}</Link>
             </div>
             <p className="deadline">{left || h.deadline}</p>
           </div>

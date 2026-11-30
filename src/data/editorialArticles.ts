@@ -167,7 +167,7 @@ export const articles: EditorialArticle[] = [
         imageHeight: 687,
         thumbnail: { path: "/ebike/img/motorbikes-640.webp", width: 640 },
         date: "2026-10-10",
-        modified: "2026-11-25",
+        modified: "2026-11-30",
         category: { VI: "Giá & thủ tục", EN: "Prices & rules" },
         VI: {
             title: "Giá thuê xe máy điện Ninh Bình 2026: đọc bảng giá thế nào để chọn đúng xe?",
@@ -176,7 +176,7 @@ export const articles: EditorialArticle[] = [
             sections: [
                 {
                     h: "Mức giá tham khảo hiện tại", p: [
-                        "Theo bảng giá đang công bố, xe máy điện có giá 150.000 đồng/ngày và xe đạp trợ lực Phoenix có giá 120.000 đồng/ngày. Evo Lite và Phoenix tính đến 23:59 ngày thuê cuối, còn Evo và Feliz II tính mỗi ngày thuê là 24 giờ. Với nhu cầu ngắn hơn, mức thuê 5 giờ lần lượt là 100.000 đồng cho xe máy điện và 80.000 đồng cho xe đạp trợ lực. Giá có thể được điều chỉnh theo thời điểm, tình trạng xe hoặc chương trình của cửa hàng, vì vậy hãy xác nhận lại trước ngày nhận.",
+                        "Tại trung tâm thành phố (dưới 5 km), VinFast Evo Lite có giá 150.000 đồng/ngày và xe đạp trợ lực Phoenix có giá 120.000 đồng/ngày. Tại Tam Cốc và Tràng An, cả hai có giá 200.000 đồng/ngày. Evo Lite và Phoenix tính đến 23:59 ngày thuê cuối, còn Evo và Feliz II tính mỗi ngày thuê là 24 giờ. Với nhu cầu ngắn hơn, mức thuê 5 giờ lần lượt là 100.000 đồng cho xe máy điện và 80.000 đồng cho xe đạp trợ lực. Giá có thể được điều chỉnh theo thời điểm, tình trạng xe hoặc chương trình của cửa hàng, vì vậy hãy xác nhận lại trước ngày nhận.",
                         "Các mức trên giúp so sánh hai lựa chọn cơ bản, nhưng không tự động bao gồm mọi tình huống phát sinh. Nếu lịch trình chưa chắc chắn, hãy hỏi cách tính khi trả muộn, gia hạn thêm giờ hoặc đổi sang thuê theo ngày. Xác nhận bằng tin nhắn giúp cả hai bên cùng nắm rõ thỏa thuận."
                     ]
                 },
@@ -214,7 +214,7 @@ export const articles: EditorialArticle[] = [
             sections: [
                 {
                     h: "Current published rates", p: [
-                        "The published rate is VND 150,000 per day for an electric motorbike and VND 120,000 per day for a Phoenix pedal-assist e-bike. Evo Lite and Phoenix rentals end at 23:59 on the last rental day. Evo and Feliz II are rented in 24-hour periods. For a shorter outing, the five-hour rates are VND 100,000 and VND 80,000 respectively. Prices may change with dates, availability or promotions, so confirm the rate with the rental shop before pickup.",
+                        "In the city centre (under 5 km), a VinFast Evo Lite is VND 150,000 per day and a Phoenix e-bike is VND 120,000 per day. In Tam Coc and Trang An, both are VND 200,000 per day. Evo Lite and Phoenix rentals end at 23:59 on the last rental day. Evo and Feliz II are rented in 24-hour periods. For a shorter outing, the five-hour rates are VND 100,000 and VND 80,000 respectively. Prices may change with dates, availability or promotions, so confirm the rate with the rental shop before pickup.",
                         "These figures make it easier to compare the two basic options, but they do not answer every question about extra time or a changed return plan. Ask how late returns, extensions and a switch from hourly to daily rental are handled. A written message gives both sides a clear record of the arrangement."
                     ]
                 },
@@ -243,7 +243,7 @@ export const articles: EditorialArticle[] = [
                     ]
                 }
             ],
-            conclusion: "At the published rates, five hours starts at VND 80,000 for a pedal-assist e-bike and VND 100,000 for an electric motorbike; 24-hour rentals are VND 120,000 and VND 150,000 respectively. Confirm the date-specific price, delivery terms and battery arrangement before setting off."
+            conclusion: "At the published rates, five hours starts at VND 80,000 for a pedal-assist e-bike and VND 100,000 for an electric motorbike; daily rates start at VND 120,000 and VND 150,000 respectively. Confirm the date-specific price, delivery terms and battery arrangement before setting off."
         }
     },
     {

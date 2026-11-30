@@ -7,17 +7,13 @@ import { prerender } from "react-dom/static";
 import { StaticRouter } from "react-router-dom";
 import App from "./App";
 import { getEditorialRouteMeta } from "./seo/editorialRouteMeta";
-import { articles, rentalGuide } from "./data/editorialArticles";
+import { publicPages } from "./seo/publicPages";
 
 export { getEditorialRouteMeta as getRouteMeta };
 
 /** Các route công khai cần prerender (không gồm /admin) */
 export function publicRoutes(): string[] {
-  const today = new Date().toISOString().slice(0, 10);
-  const posts = [...articles.map((a) => ({ slug: a.slug, date: a.date })), { slug: "kinh-nghiem-thue-xe-may-dien-ninh-binh", date: rentalGuide.date }]
-    .filter((p) => p.date <= today)
-    .map((p) => `/news/${p.slug}`);
-  return ["/", "/index-en.html", "/booking", "/pricing", "/contact", "/news", "/doi-pin", "/faq", "/policy", "/privacy", ...posts];
+  return publicPages().map(({ path }) => path);
 }
 
 async function streamToString(stream: ReadableStream<Uint8Array>) {

@@ -20,6 +20,7 @@ import { LanguageProvider } from "./context/LanguageContext";
 import { Toaster } from 'react-hot-toast';
 import { useLanguage } from "./context/LanguageContext";
 import { getRouteMeta, type RouteMeta } from "./seo/routeMeta";
+import { ENGLISH_HOME, publicPath } from "./seo/publicPath";
 
 function applyRouteMetadata(meta: RouteMeta, isEnglish: boolean) {
   document.title = meta.title;
@@ -66,18 +67,19 @@ function RouteMetadata() {
 
   useEffect(() => {
     const isEnglish = language === "EN";
-    if (!pathname.startsWith("/news/")) {
-      applyRouteMetadata(getRouteMeta(pathname, isEnglish), isEnglish);
+    const path = publicPath(pathname);
+    if (!path.startsWith("/news/")) {
+      applyRouteMetadata(getRouteMeta(path, isEnglish), isEnglish);
       return;
     }
 
     let active = true;
     void import("./seo/editorialRouteMeta").then(
       ({ getEditorialRouteMeta }) => {
-        if (active) applyRouteMetadata(getEditorialRouteMeta(pathname, isEnglish), isEnglish);
+        if (active) applyRouteMetadata(getEditorialRouteMeta(path, isEnglish), isEnglish);
       },
       () => {
-        if (active) applyRouteMetadata(getRouteMeta(pathname, isEnglish), isEnglish);
+        if (active) applyRouteMetadata(getRouteMeta(path, isEnglish), isEnglish);
       },
     );
     return () => { active = false; };
@@ -88,7 +90,7 @@ function RouteMetadata() {
 
 function App({ initialLanguage }: { initialLanguage?: "VI" | "EN" } = {}) {
   const location = useLocation();
-  const isAdminRoute = location.pathname.startsWith('/admin');
+  const isAdminRoute = location.pathname === '/admin' || location.pathname.startsWith('/admin/');
 
   useEffect(() => {
     if (location.hash) {
@@ -118,6 +120,7 @@ function App({ initialLanguage }: { initialLanguage?: "VI" | "EN" } = {}) {
           <Suspense fallback={<div className="flex items-center justify-center h-screen">Loading...</div>}>
             <Routes>
               <Route path="/" element={<HomePage />} />
+              <Route path={ENGLISH_HOME} element={<HomePage />} />
               <Route path="/index-en.html" element={<HomePage />} />
               <Route path="/booking" element={<BookingPage />} />
               <Route path="/pricing" element={<PricingPage />} />

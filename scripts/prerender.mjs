@@ -13,6 +13,7 @@ import { build } from "vite";
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { ENGLISH_HOME } from "../src/seo/publicPath.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const dist = join(root, "dist");
@@ -26,6 +27,9 @@ await build({
 });
 
 const { render, getRouteMeta, publicRoutes } = await import(pathToFileURL(join(ssrOut, "entry-server.js")).href);
+
+const manifestPath = join(dist, ".vite/manifest.json");
+const clientManifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 
 const templates = {
   VI: readFileSync(join(dist, "index.html"), "utf8"),
@@ -66,6 +70,13 @@ function inlineSuspense(html) {
   return html.replace(/<script>(?:(?!<\/script>)[\s\S])*?\$R[CSX][\s\S]*?<\/script>/g, "");
 }
 
+const preloadPages = {
+  "/": "src/page/HomePage.tsx",
+  [ENGLISH_HOME]: "src/page/HomePage.tsx",
+  "/booking": "src/page/BookingPage.tsx",
+  "/pricing": "src/page/PricingPage.tsx",
+};
+
 function fill(template, appHtml, meta, route) {
   let html = template
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(meta.title)}</title>`)
@@ -74,10 +85,14 @@ function fill(template, appHtml, meta, route) {
     .replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/, `$1${esc(meta.description)}$2`)
     .replace(/(<meta\s+property="og:image"\s+content=")[^"]*(")/, `$1${esc(meta.image)}$2`)
     .replace(/(<link\s+rel="canonical"\s+href=")[^"]*(")/, `$1${meta.canonical}$2`);
-  if (route === "/" || route === "/index-en.html") {
+  if (route === "/" || route === ENGLISH_HOME) {
     html = html.replace("</head>", '  <link rel="preload" as="image" href="/ebike/img/hero-poster-720.webp" fetchpriority="high" />\n</head>');
   } else {
     html = html.replace(/^\s*<link rel="alternate" hreflang="[^"]+"[^>]*>\n/gm, "\n");
+  }
+  const chunk = clientManifest[preloadPages[route]];
+  if (chunk) {
+    html = html.replace("</head>", `  <link rel="modulepreload" href="/${chunk.file}" crossorigin />\n</head>`);
   }
   const schemas = meta.schemas.map((s) => `<script type="application/ld+json" data-route-schema>${jsonLd(s)}</script>`).join("\n  ");
   html = html.replace("</head>", `  <meta property="og:url" content="${meta.canonical}" />\n  ${schemas}\n</head>`);
@@ -85,19 +100,25 @@ function fill(template, appHtml, meta, route) {
   const start = html.indexOf('<div id="root">');
   const end = html.lastIndexOf("</div>", html.indexOf("</body>"));
   if (start < 0 || end < 0) throw new Error("Không tìm thấy <div id=\"root\"> trong template");
-  return html.slice(0, start) + `<div id="root" data-prerendered="true" data-initial-language="${route === "/index-en.html" ? "EN" : "VI"}">${appHtml}` + html.slice(end);
+  return html.slice(0, start) + `<div id="root" data-prerendered="true" data-initial-language="${route === ENGLISH_HOME ? "EN" : "VI"}">${appHtml}` + html.slice(end);
 }
 
 let ok = 0;
 for (const route of publicRoutes()) {
-  const lang = route === "/index-en.html" ? "EN" : "VI";
+  const lang = route === ENGLISH_HOME ? "EN" : "VI";
   const appHtml = inlineSuspense(await render(route, lang));
   if (appHtml.length < 2000) throw new Error(`[prerender] ${route}: HTML quá ngắn (${appHtml.length} ký tự), có thể trang bị lỗi`);
-  const out = route === "/" ? join(dist, "index.html") : route.endsWith(".html") ? join(dist, route) : join(dist, route, "index.html");
+  const out = route === "/" ? join(dist, "index.html") : route === ENGLISH_HOME ? join(dist, "index-en.html") : join(dist, route, "index.html");
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, fill(templates[lang], appHtml, getRouteMeta(route, lang === "EN"), route));
   ok++;
   console.log(`[prerender] ${route}  (${(appHtml.length / 1024).toFixed(1)} KB)`);
 }
+const adminShell = templates.VI
+  .replace(/<title>[\s\S]*?<\/title>/, "<title>Quản trị | Xe Cố Đô Xanh</title>")
+  .replace(/^\s*<link rel="(?:canonical|alternate)"[^>]*>\n/gm, "\n")
+  .replace("</head>", '  <meta name="robots" content="noindex" />\n</head>');
+writeFileSync(join(dist, "admin-shell.html"), adminShell);
+rmSync(manifestPath);
 rmSync(ssrOut, { recursive: true, force: true });
 console.log(`[prerender] Xong ${ok} trang`);
