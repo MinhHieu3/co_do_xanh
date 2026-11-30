@@ -1,6 +1,7 @@
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext";
 import { articles } from "../data/articles";
+import EditorialImage from "../component/EditorialImage";
 
 export default function ArticlePage() {
   const { slug } = useParams();
@@ -26,13 +27,12 @@ export default function ArticlePage() {
       </div>
       <div className="wrap prose">
         <figure className="postcard" style={{ transform: "none", marginBottom: 28 }}>
-          <img
-            src={a.image}
-            srcSet={`${a.thumbnail.path} ${a.thumbnail.width}w, ${a.image} ${a.imageWidth}w`}
-            sizes="(min-width: 800px) 760px, 92vw"
-            width={a.imageWidth}
-            height={a.imageHeight}
+          <EditorialImage
+            key={a.image}
+            cover={a}
+            sizes="(min-width: 760px) 720px, calc(100vw - 40px)"
             alt={c.title}
+            priority
           />
         </figure>
         <p className="lead">{c.intro}</p>

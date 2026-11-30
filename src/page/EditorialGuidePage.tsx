@@ -2,7 +2,7 @@ import { Calendar, User } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext";
 import { rentalGuide } from "../data/editorialArticles";
-import imgCover from "../assets/dulich/ninhbinh_slider_1.webp";
+import EditorialImage from "../component/EditorialImage";
 
 export default function EditorialGuidePage() {
     const { language } = useLanguage();
@@ -34,7 +34,13 @@ export default function EditorialGuidePage() {
                     </header>
 
                     <figure className="mb-10">
-                        <img src={imgCover} alt={lang === "EN" ? "Electric motorbike travel in Ninh Binh" : "Di chuyển bằng xe máy điện tại Ninh Bình"} className="w-full max-h-[520px] object-cover rounded-2xl" />
+                        <EditorialImage
+                            cover={rentalGuide}
+                            alt={lang === "EN" ? "Electric motorbike travel in Ninh Binh" : "Di chuyển bằng xe máy điện tại Ninh Bình"}
+                            sizes="(min-width: 896px) 832px, calc(100vw - 32px)"
+                            className="w-full aspect-[16/10] object-cover rounded-2xl"
+                            priority
+                        />
                     </figure>
 
                     <div className="prose prose-lg max-w-none text-gray-700 leading-relaxed">

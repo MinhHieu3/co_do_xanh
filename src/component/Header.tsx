@@ -3,6 +3,10 @@ import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext";
 import { ebikeContent, BRAND } from "../data/ebikeContent";
 import { ENGLISH_HOME, publicPath } from "../seo/publicPath";
+import { loadBookingPage, loadNewsPage, warmRoute } from "../routeChunks";
+
+const warmBooking = warmRoute(loadBookingPage);
+const warmNews = warmRoute(loadNewsPage);
 
 export function BrandMark() {
   return (
@@ -39,7 +43,7 @@ export default function Header() {
           <Link to={`${home}#reach`} aria-current={hashActive("#reach")}>{c.reach}</Link>
           <Link to="/doi-pin" aria-current={pathActive("/doi-pin")}>{swapLabel}</Link>
           <Link to="/faq" aria-current={pathActive("/faq")}>{c.faq}</Link>
-          <Link to="/news" aria-current={pathActive("/news")}>{language === "VI" ? "Tin tức" : "News"}</Link>
+          <Link to="/news" aria-current={pathActive("/news")} onPointerEnter={warmNews} onFocus={warmNews}>{language === "VI" ? "Tin tức" : "News"}</Link>
           <Link to="/contact" aria-current={pathActive("/contact")}>{language === "VI" ? "Liên hệ" : "Contact"}</Link>
         </nav>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -60,7 +64,7 @@ export default function Header() {
               {nextLanguage}
             </button>
           )}
-          <Link className="btn btn-sm" to="/booking">{c.cta}</Link>
+          <Link className="btn btn-sm" to="/booking" onPointerEnter={warmBooking} onFocus={warmBooking}>{c.cta}</Link>
         </div>
       </div>
     </header>

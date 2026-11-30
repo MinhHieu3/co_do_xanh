@@ -1,6 +1,5 @@
 import { articles, rentalGuide } from "../data/editorialArticles";
 import { BUSINESS } from "../data/business";
-import guideImage from "../assets/dulich/ninhbinh_slider_1.webp";
 import { getRouteMeta, type RouteMeta } from "./routeMeta";
 import { publicPath } from "./publicPath";
 
@@ -18,7 +17,7 @@ export function getEditorialRouteMeta(pathname: string, isEnglish: boolean): Rou
   const content = isGuide ? (isEnglish ? rentalGuide.EN : rentalGuide) : article?.[lang];
   if (!content) return meta;
 
-  const image = new URL((isGuide ? guideImage : article?.image) ?? meta.image, BUSINESS.url).href;
+  const image = new URL((isGuide ? rentalGuide.image : article?.image) ?? meta.image, BUSINESS.url).href;
   return {
     ...meta,
     title: `${content.title} | ${BUSINESS.name}`,

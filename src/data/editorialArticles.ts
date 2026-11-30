@@ -524,6 +524,10 @@ export const articles: EditorialArticle[] = [
 ];
 
 export const rentalGuide = {
+    image: "/ebike/img/rental-guide-1024.webp",
+    imageWidth: 1024,
+    imageHeight: 1024,
+    thumbnail: { path: "/ebike/img/rental-guide-640.webp", width: 640 },
     title: "Kinh nghiệm thuê xe máy điện ở Ninh Bình: từ chọn xe đến chuẩn bị hành trình",
     desc: "Cẩm nang thực tế giúp chọn xe, xác nhận giá và giấy tờ, kiểm tra pin cùng lên kế hoạch khám phá Ninh Bình an toàn hơn.",
     date: "2026-10-06",
@@ -571,7 +575,6 @@ export const rentalGuide = {
     EN: {
         title: "Renting an Electric Motorbike in Ninh Binh: A Practical Guide from Booking to Return",
         desc: "A practical guide to choosing a vehicle, confirming price and documents, checking the battery and planning a safer Ninh Binh trip.",
-        image: "/src/assets/dulich/ninhbinh_slider_1.webp",
         date: "2026-10-06",
         modified: "2026-10-15",
         intro: "A rental vehicle can make it easier to move between Ninh Binh's spread-out attractions, but convenience depends on choosing the right vehicle and understanding the rental terms. Before booking, work out your route, passenger count, vehicle needs and the details to confirm with the provider. This guide follows that order, from choosing a bike to returning it.",

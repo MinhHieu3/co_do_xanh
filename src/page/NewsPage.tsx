@@ -2,6 +2,10 @@ import { Link } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext";
 import { articles } from "../data/articles";
 import { rentalGuide } from "../data/editorialArticles";
+import EditorialImage from "../component/EditorialImage";
+import { loadArticlePage, warmRoute } from "../routeChunks";
+
+const warmArticle = warmRoute(loadArticlePage);
 
 export default function NewsPage() {
   const { language } = useLanguage();
@@ -30,18 +34,15 @@ export default function NewsPage() {
       <section style={{ paddingTop: 36 }}>
         <div className="wrap">
           <div className="rides">
-            {articles.map((a) => (
+            {articles.map((a, index) => (
               <article className="ride" key={a.slug}>
-                <Link to={`/news/${a.slug}`} className="ride-link">
-                  <img
-                    src={a.thumbnail.path}
-                    srcSet={`${a.thumbnail.path} ${a.thumbnail.width}w, ${a.image} ${a.imageWidth}w`}
-                    sizes="(min-width: 820px) 520px, 92vw"
-                    width={a.imageWidth}
-                    height={a.imageHeight}
+                <Link to={`/news/${a.slug}`} className="ride-link" onPointerEnter={warmArticle} onFocus={warmArticle}>
+                  <EditorialImage
+                    cover={a}
+                    sizes="(min-width: 1120px) 523px, (min-width: 820px) calc(50vw - 37px), calc(100vw - 40px)"
                     alt={a[lang].title}
-                    loading="lazy"
-                    decoding="async"
+                    lazy={index >= 2}
+                    priority={index === 0}
                   />
                   <div className="ride-body">
                     <span className="kind">{a.category[lang]} · {new Date(a.date).toLocaleDateString(lang === "VI" ? "vi-VN" : "en-GB")}</span>

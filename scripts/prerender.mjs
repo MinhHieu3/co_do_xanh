@@ -74,7 +74,7 @@ const preloadPages = {
   "/": "src/page/HomePage.tsx",
   [ENGLISH_HOME]: "src/page/HomePage.tsx",
   "/booking": "src/page/BookingPage.tsx",
-  "/pricing": "src/page/PricingPage.tsx",
+  "/news": "src/page/NewsPage.tsx",
 };
 
 function fill(template, appHtml, meta, route) {

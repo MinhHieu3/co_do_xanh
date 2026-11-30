@@ -1,26 +1,26 @@
-import { useEffect } from "react";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Header from "./component/Header";
 import Footer from "./component/Footer";
+import RouteLoadBoundary from "./component/RouteLoadBoundary";
+import PricingPage from "./page/PricingPage";
+import { loadArticlePage, loadBookingPage, loadNewsPage } from "./routeChunks";
+import { LanguageProvider, useLanguage } from "./context/LanguageContext";
+import { Toaster } from 'react-hot-toast';
+import { getRouteMeta, type RouteMeta } from "./seo/routeMeta";
+import { ENGLISH_HOME, publicPath } from "./seo/publicPath";
 
 const HomePage = lazy(() => import("./page/HomePage"));
-const BookingPage = lazy(() => import("./page/BookingPage"));
-const PricingPage = lazy(() => import("./page/PricingPage"));
+const BookingPage = lazy(loadBookingPage);
 const ContactPage = lazy(() => import("./page/ContactPage"));
-const NewsPage = lazy(() => import("./page/NewsPage"));
+const NewsPage = lazy(loadNewsPage);
 const AdminLayout = lazy(() => import("./page/Admin/AdminLayout"));
 const KinhNghiemThueXe = lazy(() => import("./page/EditorialGuidePage"));
-const ArticlePage = lazy(() => import("./page/ArticlePage"));
+const ArticlePage = lazy(loadArticlePage);
 const PolicyPage = lazy(() => import("./page/PolicyPage"));
 const FaqPage = lazy(() => import("./page/FaqPage"));
 const BatterySwapPage = lazy(() => import("./page/BatterySwapPage"));
 const PrivacyPage = lazy(() => import("./page/PrivacyPage"));
-import { LanguageProvider } from "./context/LanguageContext";
-import { Toaster } from 'react-hot-toast';
-import { useLanguage } from "./context/LanguageContext";
-import { getRouteMeta, type RouteMeta } from "./seo/routeMeta";
-import { ENGLISH_HOME, publicPath } from "./seo/publicPath";
 
 function applyRouteMetadata(meta: RouteMeta, isEnglish: boolean) {
   document.title = meta.title;
@@ -88,25 +88,48 @@ function RouteMetadata() {
   return null;
 }
 
-function App({ initialLanguage }: { initialLanguage?: "VI" | "EN" } = {}) {
-  const location = useLocation();
-  const isAdminRoute = location.pathname === '/admin' || location.pathname.startsWith('/admin/');
+function RouteScroll() {
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    if (location.hash) {
-      const el = document.getElementById(location.hash.slice(1));
-      if (el) { el.scrollIntoView(); return; }
-    }
-    window.scrollTo(0, 0);
-  }, [location.pathname, location.hash]);
+    const target = hash && document.getElementById(hash.slice(1));
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [pathname, hash]);
+
+  return null;
+}
+
+function RouteLoading() {
+  const { language } = useLanguage();
+  return <p className="wrap notfound" role="status">{language === "EN" ? "Loading page…" : "Đang tải trang…"}</p>;
+}
+
+function NotFound() {
+  const { language } = useLanguage();
+  const english = language === "EN";
+  return (
+    <div className="wrap notfound">
+      <h1>{english ? "Page not found" : "Không tìm thấy trang"}</h1>
+      <p><a className="btn" href={english ? ENGLISH_HOME : "/"}>{english ? "Home" : "Về trang chủ"}</a></p>
+    </div>
+  );
+}
+
+function App({ initialLanguage }: { initialLanguage?: "VI" | "EN" } = {}) {
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
 
   if (isAdminRoute) {
     return (
-      <Suspense fallback={<div className="flex items-center justify-center h-screen">Loading Admin...</div>}>
-        <Routes>
-          <Route path="/admin/*" element={<AdminLayout />} />
-        </Routes>
-      </Suspense>
+      <RouteLoadBoundary pathname={pathname}>
+        <Suspense fallback={<p className="wrap notfound" role="status">Đang tải trang quản trị…</p>}>
+          <Routes>
+            <Route path="/admin/*" element={<AdminLayout />} />
+          </Routes>
+          <RouteScroll />
+        </Suspense>
+      </RouteLoadBoundary>
     );
   }
 
@@ -117,23 +140,27 @@ function App({ initialLanguage }: { initialLanguage?: "VI" | "EN" } = {}) {
       <div className="eb min-h-screen flex flex-col w-full relative">
         <Header />
         <main id="main" className="flex-1 w-full min-h-[100vh] relative z-10">
-          <Suspense fallback={<div className="flex items-center justify-center h-screen">Loading...</div>}>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path={ENGLISH_HOME} element={<HomePage />} />
-              <Route path="/index-en.html" element={<HomePage />} />
-              <Route path="/booking" element={<BookingPage />} />
-              <Route path="/pricing" element={<PricingPage />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="/news" element={<NewsPage />} />
-              <Route path="/news/kinh-nghiem-thue-xe-may-dien-ninh-binh" element={<KinhNghiemThueXe />} />
-              <Route path="/news/:slug" element={<ArticlePage />} />
-              <Route path="/doi-pin" element={<BatterySwapPage />} />
-              <Route path="/faq" element={<FaqPage />} />
-              <Route path="/policy" element={<PolicyPage />} />
-              <Route path="/privacy" element={<PrivacyPage />} />
-            </Routes>
-          </Suspense>
+          <RouteLoadBoundary pathname={pathname}>
+            <Suspense fallback={<RouteLoading />}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path={ENGLISH_HOME} element={<HomePage />} />
+                <Route path="/index-en.html" element={<HomePage />} />
+                <Route path="/booking" element={<BookingPage />} />
+                <Route path="/pricing" element={<PricingPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/news" element={<NewsPage />} />
+                <Route path="/news/kinh-nghiem-thue-xe-may-dien-ninh-binh" element={<KinhNghiemThueXe />} />
+                <Route path="/news/:slug" element={<ArticlePage />} />
+                <Route path="/doi-pin" element={<BatterySwapPage />} />
+                <Route path="/faq" element={<FaqPage />} />
+                <Route path="/policy" element={<PolicyPage />} />
+                <Route path="/privacy" element={<PrivacyPage />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+              <RouteScroll />
+            </Suspense>
+          </RouteLoadBoundary>
         </main>
         <div className="relative z-10">
           <Footer />
