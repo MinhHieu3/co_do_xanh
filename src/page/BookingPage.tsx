@@ -250,7 +250,13 @@ export default function BookingPage() {
                   </div>
                   <div className="field">
                     <label htmlFor="f-days">{L("Số ngày thuê", "How long")}</label>
-                    <select id="f-days" value={days} onChange={(event) => setDays(Number(event.currentTarget.value))} aria-describedby="f-return">
+                    <select
+                      id="f-days"
+                      value={days}
+                      disabled={!today}
+                      onChange={(event) => setDays(Number(event.currentTarget.value))}
+                      aria-describedby="f-return"
+                    >
                       {Array.from({ length: 14 }, (_, index) => index + 1).map((n) => (
                         <option key={n} value={n}>{L(`${n} ngày`, `${n} day${n > 1 ? "s" : ""}`)}</option>
                       ))}
