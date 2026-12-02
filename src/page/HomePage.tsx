@@ -3,8 +3,12 @@ import { Link } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext";
 import { ebikeContent, PRICE } from "../data/ebikeContent";
 import { PHOENIX_BOOKING_ID } from "../data/bookingVehicles";
+import { bookingLink } from "../data/bookingDisplay";
 import { EVO_LITE_ID } from "../data/vehicles";
 import { SHOW_PRICE, contactLabel } from "../config";
+import { loadBookingPage, warmRoute } from "../routeChunks";
+
+const warmBooking = warmRoute(loadBookingPage);
 
 const Tick = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
@@ -14,7 +18,7 @@ export default function HomePage() {
   const { language } = useLanguage();
   const c = ebikeContent[language as "VI" | "EN"];
   const [left, setLeft] = useState("");
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [showVideo, setShowVideo] = useState(false);
   const bookbarRef = useRef<HTMLDivElement | null>(null);
   const firstBtnRef = useRef<HTMLAnchorElement | null>(null);
 
@@ -39,57 +43,6 @@ export default function HomePage() {
     const id = setInterval(tick, 30000);
     return () => clearInterval(id);
   }, [language]);
-
-  useEffect(() => {
-    const hero = videoRef.current;
-    if (!hero || !("IntersectionObserver" in window)) return;
-    const connection = (navigator as Navigator & {
-      connection?: { saveData?: boolean; effectiveType?: string };
-    }).connection;
-    if (window.innerWidth < 700 || connection?.saveData
-      || /(^|-)(2g|3g)$/.test(connection?.effectiveType ?? "")
-      || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let visible = false;
-    let cancelScheduled: (() => void) | undefined;
-    const play = () => { void hero.play().catch(() => {}); };
-    const updatePlayback = () => {
-      if (!visible || document.hidden) {
-        cancelScheduled?.();
-        cancelScheduled = undefined;
-        hero.pause();
-        return;
-      }
-      if (hero.hasAttribute("src")) {
-        if (hero.paused) play();
-      } else if (!cancelScheduled) {
-        const start = () => {
-          cancelScheduled = undefined;
-          hero.src = "/ebike/video/hero-540.mp4?v=3";
-          play();
-        };
-        if ("requestIdleCallback" in window) {
-          const id = window.requestIdleCallback(start, { timeout: 2000 });
-          cancelScheduled = () => window.cancelIdleCallback(id);
-        } else {
-          const id = setTimeout(start, 250);
-          cancelScheduled = () => clearTimeout(id);
-        }
-      }
-    };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      updatePlayback();
-    }, { threshold: 0.25 });
-    observer.observe(hero);
-    document.addEventListener("visibilitychange", updatePlayback);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", updatePlayback);
-      cancelScheduled?.();
-      hero.pause();
-    };
-  }, []);
 
   // Mobile book bar appears once the first button scrolls away
   useEffect(() => {
@@ -130,16 +83,23 @@ export default function HomePage() {
             <h1>{h.h1a}<span className="nw">{h.h1b}</span>{h.h1c}<em>{h.h1d}</em>{h.h1e}</h1>
             <p className="lead">{h.lead}</p>
             <div className="hero-cta">
-              <Link ref={firstBtnRef} className="btn" to="/booking">{h.cta}</Link>
-              <Link className="link-arrow" to="#day">{h.see}</Link>
+              <Link ref={firstBtnRef} className="btn" to="/booking" onPointerEnter={warmBooking} onFocus={warmBooking}>{h.cta}</Link>
+              <Link className="link-arrow" to="/pricing">
+                {isVietnamese ? "Xem bảng giá theo khu vực" : "See rental prices by area"}
+              </Link>
             </div>
             <p className="deadline">{left || h.deadline}</p>
           </div>
           <div className="cards">
             <figure className="postcard p1 p-video">
-              <video ref={videoRef} className="hero-video" muted loop playsInline preload="none" poster="/ebike/img/hero-poster-720.webp" width={720} height={405} aria-label="Riding an electric scooter between the rice fields">
-                <img src="/ebike/img/hero-poster-720.webp" width={720} height={405} alt="A quiet road between the rice fields with the limestone mountains behind" />
-              </video>
+              {showVideo ? (
+                <video className="block aspect-video w-full object-cover" controls autoPlay muted playsInline poster="/ebike/img/hero-poster-720.webp" width={720} height={405} aria-label={isVietnamese ? "Một cung đường ở Ninh Bình" : "A ride through Ninh Binh"} src="/ebike/video/hero-540.mp4?v=3" />
+              ) : (
+                <div className="relative">
+                  <img className="!aspect-video" src="/ebike/img/hero-poster-720.webp" width={720} height={405} alt={isVietnamese ? "Đường qua cánh đồng dưới chân núi ở Ninh Bình" : "A road through rice fields and limestone hills in Ninh Binh"} fetchPriority="high" />
+                  <button className="btn btn-sm absolute bottom-3 right-3" type="button" onClick={() => setShowVideo(true)}>{isVietnamese ? "Xem video" : "Play video"}</button>
+                </div>
+              )}
               <figcaption>{h.caption1}</figcaption>
             </figure>
             <figure className="postcard p2">
@@ -154,11 +114,6 @@ export default function HomePage() {
                 <div className="fare" key={f.l}><span>{f.l}</span> <b>{SHOW_PRICE ? startingRate(f.p) : contactLabel(language)}</b> {SHOW_PRICE && <small>{approximateStartingRate(f.u)}</small>}</div>
               ))}
             </div>
-            <p className="hint">
-              <Link className="link-arrow" to="/pricing">
-                {isVietnamese ? "Xem bảng giá theo khu vực" : "See rental prices by area"}
-              </Link>
-            </p>
             <ul className="ticks">
               {h.ticks.map((t: string) => (<li key={t}><Tick /> {t}</li>))}
             </ul>
@@ -214,7 +169,7 @@ export default function HomePage() {
                 </div>
                 <div className="ride-foot">
                   <div className="price"><b>{SHOW_PRICE ? dailyRate : contactLabel(language)}</b>{SHOW_PRICE && <span>{usdRate}</span>}</div>
-                  <Link className="btn btn-sm" to="/booking" state={{ selectedVehicle: rideIds[i] }}>{c.rides.book}</Link>
+                  <Link className="btn btn-sm" to={bookingLink(rideIds[i])} onPointerEnter={warmBooking} onFocus={warmBooking}>{c.rides.book}</Link>
                 </div>
               </article>
             ); })}

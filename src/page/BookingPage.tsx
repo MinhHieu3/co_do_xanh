@@ -1,79 +1,87 @@
-import { useState, useMemo, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { stockOf, EVO_LITE_ID } from "../data/vehicles";
+import { stockOf } from "../data/vehicles";
 import { bookingDayPrice, bookingVehicles, findBookingVehicle } from "../data/bookingVehicles";
+import { bookingAreaLabel, bookingModels, bookingMoney } from "../data/bookingDisplay";
 import { getBookingDates, usesCalendarDay } from "../data/bookingDates";
 import { useLanguage } from "../context/LanguageContext";
-import CustomSelect from "../component/CustomSelect";
-import CustomDatePicker from "../component/CustomDatePicker";
-import { SHOW_PRICE, contactLabel } from "../config";
-
-const Tick = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-);
+import { PRIMARY_PHONE_LINK, SHOW_PRICE, contactLabel } from "../config";
+import { ENGLISH_HOME } from "../seo/publicPath";
 
 const businessDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
-const bookingMinute = () => Math.floor(Date.now() / 60_000);
-const serverBookingMinute = () => null;
-const subscribeBookingClock = (update: () => void) => {
-  const timer = window.setInterval(update, 30_000);
+const todayInNinhBinh = () => businessDate.format(new Date());
+const noServerDate = () => "";
+const subscribeToDate = (notify: () => void) => {
+  const timer = window.setInterval(notify, 30_000);
   return () => window.clearInterval(timer);
 };
+const durations = Array.from({ length: 14 }, (_, index) => index + 1);
+const pickupHours = [7, 9, 11, 13, 15, 17];
+const hourLabel = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
+
 export default function BookingPage() {
   const { language } = useLanguage();
-  const L = (vi: string, en: string) => (language === "EN" ? en : vi);
-  const location = useLocation();
-
-  const [selectedVehicle, setSelectedVehicle] = useState<string>(() =>
-    findBookingVehicle(location.state?.selectedVehicle)?.id ?? EVO_LITE_ID
-  );
-  const nowMinute = useSyncExternalStore(subscribeBookingClock, bookingMinute, serverBookingMinute);
-  const today = nowMinute === null ? "" : businessDate.format(nowMinute * 60_000);
-  const [chosenDate, setStartDate] = useState<string>();
-  const startDate = chosenDate ?? today;
+  const english = language === "EN";
+  const label = (vi: string, en: string) => english ? en : vi;
+  const { search, state } = useLocation();
+  const today = useSyncExternalStore(subscribeToDate, todayInNinhBinh, noServerDate);
+  const [selectedId, setSelectedId] = useState<string>();
+  const requestedId = today ? new URLSearchParams(search).get("vehicle") ?? state?.selectedVehicle : undefined;
+  const vehicle = findBookingVehicle(selectedId ?? requestedId) ?? bookingVehicles[0];
+  const [quantity, setQuantity] = useState(1);
+  const [chosenDate, setChosenDate] = useState<string>();
   const [days, setDays] = useState(1);
-  const [windowStart, setWindowStart] = useState("7");
-  const [form0, setForm0] = useState({
-    name: "", phone: "", email: "", pickupDate: "", dropoffDate: "",
-    pickupLocation: "Giao tận nơi", deliveryAddress: "", quantity: "1", notes: "",
-  });
-  const [website, setWebsite] = useState(""); // honeypot
+  const [pickupHour, setPickupHour] = useState(7);
+  const [delivery, setDelivery] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
+  const [confirmation, setConfirmation] = useState<{ orderId?: unknown }>();
   const [error, setError] = useState("");
+  const submitInProgress = useRef(false);
 
-  const selectedVehicleData = useMemo(() => findBookingVehicle(selectedVehicle), [selectedVehicle]);
-  const dates = getBookingDates(startDate, days, Number(windowStart), selectedVehicle);
-  const formData = { ...form0, pickupDate: dates?.pickupDate ?? "", dropoffDate: dates?.dropoffDate ?? "" };
-  const set = (k: string, v: string) => setForm0((p) => ({ ...p, [k]: v }));
-  const maxQty = selectedVehicleData ? stockOf(selectedVehicleData.modelId) : 0;
-  const qty = Math.min(parseInt(formData.quantity) || 1, Math.max(1, maxQty));
+  const available = stockOf(vehicle.modelId);
+  const count = Math.min(quantity, available);
+  const startDate = chosenDate ?? today;
+  const dates = getBookingDates(startDate, days, pickupHour, vehicle.id);
+  const dailyPrice = bookingDayPrice(vehicle);
+  const price = (amount: number) => SHOW_PRICE ? bookingMoney(amount, english) : contactLabel(language);
+  const total = price(dailyPrice * days * count);
+  const daysLabel = label(`${days} ngày`, `${days} ${days === 1 ? "day" : "days"}`);
+  const vehicleName = english ? vehicle.nameEn ?? vehicle.name : vehicle.name;
+  const pickupPlace = delivery ? label("Giao tận nơi", "Delivery") : label("Tại cửa hàng", "At the shop");
+  const pickupTime = dates ? `${dates.pickupDate} – ${hourLabel(pickupHour + 2)}` : "";
+  const orderId = confirmation?.orderId;
+  const ready = Boolean(today) && !isSubmitting;
 
-  const calculateTotalEstimate = () => {
-    if (!startDate || !selectedVehicleData) return { total: 0, base: 0, overtime: 0, overtimeHours: 0 };
-    const total = days * bookingDayPrice(selectedVehicleData) * qty;
-    return { total, base: total, overtime: 0, overtimeHours: 0 };
-  };
-  const est = calculateTotalEstimate();
-  const money = (n: number) => (SHOW_PRICE ? `${n.toLocaleString("vi-VN")}đ` : contactLabel(language));
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!ready || submitInProgress.current) return;
+    const data = new FormData(event.currentTarget);
+    if (data.get("website")) return;
+    if (!dates || startDate < todayInNinhBinh() || count < 1) {
+      setError(label("Vui lòng kiểm tra lại ngày nhận và số lượng xe.", "Please check your pickup date and the number of vehicles."));
+      return;
+    }
+    const name = String(data.get("name") ?? "").trim();
+    const phone = String(data.get("phone") ?? "").trim();
+    const deliveryAddress = String(data.get("deliveryAddress") ?? "").trim();
+    const invalidField = !name ? "name" : phone.replace(/\D/g, "").length < 7 ? "phone" : delivery && !deliveryAddress ? "deliveryAddress" : null;
+    if (invalidField) {
+      const field = event.currentTarget.elements.namedItem(invalidField);
+      if (field instanceof HTMLInputElement) {
+        field.setCustomValidity(invalidField === "phone"
+          ? label("Vui lòng nhập số điện thoại có ít nhất 7 chữ số.", "Enter a phone number with at least 7 digits.")
+          : label("Vui lòng điền thông tin này.", "Please fill in this field."));
+        field.reportValidity();
+      }
+      return;
+    }
 
-  const validate = (): string => {
-    if (!formData.name.trim()) return L("Vui lòng nhập họ và tên.", "Please enter your full name.");
-    if (!formData.phone.trim()) return L("Số điện thoại là bắt buộc — chúng tôi cần liên hệ xác nhận giờ giao xe.", "Phone number is required — we need it to confirm delivery time.");
-    if (formData.phone.replace(/\D/g, "").length < 7) return L("Số điện thoại không hợp lệ — vui lòng kiểm tra lại.", "Phone number looks invalid — please check it.");
-    if (!selectedVehicleData || qty > maxQty) return L(`Chỉ còn ${maxQty} xe loại này.`, `Only ${maxQty} of this ride available.`);
-    if (formData.pickupLocation === "Giao tận nơi" && !formData.deliveryAddress.trim()) return L("Vui lòng nhập tên khách sạn hoặc homestay để chúng tôi biết nơi giao xe.", "Please enter your hotel or homestay name so we know where to deliver.");
-    if (!startDate) return L("Vui lòng chọn ngày nhận xe!", "Please choose your first day!");
-    if (startDate < businessDate.format(new Date())) return L("Ngày nhận xe không được ở quá khứ.", "The first day cannot be in the past.");
-    return "";
-  };
-
-  const executeBooking = async () => {
+    submitInProgress.current = true;
     setIsSubmitting(true);
     setError("");
-    const unconfirmed = L(
-      "Hệ thống chưa xác nhận được đơn. Vui lòng liên hệ cửa hàng để kiểm tra trước khi gửi lại.",
-      "We could not confirm your booking. Please contact the shop to check before submitting again.",
+    const unconfirmed = label(
+      "Hệ thống chưa xác nhận đã nhận yêu cầu. Vui lòng gọi cửa hàng để kiểm tra trước khi gửi lại.",
+      "We couldn’t confirm receipt. Please call the shop to check before sending again.",
     );
     try {
       const response = await fetch("/api/forms", {
@@ -81,335 +89,236 @@ export default function BookingPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           kind: "booking",
-          name: formData.name,
-          phone: formData.phone,
-          email: formData.email,
-          vehicleId: selectedVehicle,
+          name,
+          phone,
+          email: data.get("email") ?? "",
+          vehicleId: vehicle.id,
           startDate,
           days,
-          windowStart,
-          quantity: qty,
-          pickupLocation: formData.pickupLocation,
-          deliveryAddress: formData.deliveryAddress,
-          notes: formData.notes,
+          windowStart: String(pickupHour),
+          quantity: count,
+          pickupLocation: delivery ? "Giao tận nơi" : "Tại cửa hàng",
+          deliveryAddress,
+          notes: data.get("notes") ?? "",
         }),
       });
       const result = await response.json().catch(() => null);
-      if (!response.ok || result?.success !== true) {
-        if (response.status === 400 && result?.success === false) {
-          setError(L("Vui lòng kiểm tra lại ngày thuê, số lượng xe và thông tin liên hệ.", "Please check the rental date, vehicle quantity and contact details."));
-        } else if (result === null) {
-          setError(L("Trang này chưa kết nối được với hệ thống đặt xe. Vui lòng liên hệ cửa hàng.", "This page could not connect to the booking service. Please contact the shop."));
-        } else {
-          setError(unconfirmed);
-        }
-        return;
+      if (response.ok && result?.success === true) {
+        setConfirmation({ orderId: result.orderId });
+      } else if (response.status === 400 && result?.success === false) {
+        setError(label("Vui lòng kiểm tra ngày thuê, số lượng xe và thông tin liên hệ.", "Please check your rental date, vehicle quantity and contact details."));
+      } else {
+        setError(unconfirmed);
       }
-      setShowSuccess(true);
-      window.scrollTo(0, 0);
     } catch {
       setError(unconfirmed);
     } finally {
+      submitInProgress.current = false;
       setIsSubmitting(false);
     }
   };
 
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isSubmitting || website) return; // honeypot
-    const msg = validate();
-    setError(msg);
-    if (msg) return;
-    executeBooking();
-  };
+  const clearValidity = (event: FormEvent<HTMLInputElement>) => event.currentTarget.setCustomValidity("");
 
-  const vName = (v: (typeof bookingVehicles)[number]) => (language === "EN" && v.nameEn ? v.nameEn : v.name);
-  const priceOf = (v: (typeof bookingVehicles)[number]) => (!SHOW_PRICE ? contactLabel(language) : language === "EN" ? v.pricingEn.day1 : v.pricing.day1);
-  const typeLabel = L(`${days} ngày`, `${days} day${days > 1 ? "s" : ""}`);
-
-  if (showSuccess) {
+  if (confirmation) {
     return (
-      <>
-        <div className="page-head"><div className="wrap" /></div>
-        <section className="book">
-          <div className="wrap">
-            <div className="done on">
-              <p className="eyebrow">{L("Đã đặt", "Booked")}</p>
-              <h2 className="h1">{L("Xe của bạn đã được đặt", "Your ride is reserved")}</h2>
-              <p className="lead">
-                {L("Chúng tôi đã nhận yêu cầu và sẽ liên hệ xác nhận với bạn sớm nhất.", "We have received your booking and will contact you shortly to confirm.")}
-              </p>
-              <div className="ticket">
-                <div className="ticket-top"><small>{L("Đặt xe", "Booking")}</small><b>{selectedVehicleData ? vName(selectedVehicleData) : ""}</b></div>
-                <div className="ticket-body">
-                  <div className="row"><span>{L("Nhận xe", "Pickup")}</span><span>{formData.pickupDate}</span></div>
-                  <div className="row"><span>{L("Trả xe", "Drop-off")}</span><span>{formData.dropoffDate}</span></div>
-                  <div className="row"><span>{L("Số lượng", "Quantity")}</span><span>{formData.quantity}</span></div>
-                </div>
-                <div className="ticket-total"><span>{L("Tổng, thanh toán khi nhận xe", "Total, pay on delivery")}</span><b>{money(est.total)}</b></div>
-              </div>
-              <h2 style={{ fontSize: "1.5rem", marginBottom: 10 }}>{L("Bước tiếp theo", "What happens now")}</h2>
-              <ol>
-                <li>{L("Cửa hàng nhận được đơn của bạn ngay lập tức.", "The rental shop gets your booking right away.")}</li>
-                <li>{L("Nhân viên liên hệ xác nhận giờ giao xe. Hãy chuẩn bị giấy tờ tùy thân và chú ý điện thoại.", "The shop confirms the delivery time with you. Have your ID and the cash ready.")}</li>
-                <li>{L("Cuối thời gian thuê, nhân viên nhận lại xe.", "At the end of your rental the driver picks the ride up again.")}</li>
-              </ol>
-              <p style={{ marginTop: 22 }}><Link className="link-arrow" to="/#reach">{L("Gợi ý nơi để đi", "Ideas for where to ride")}</Link></p>
-            </div>
+      <div className="wrap prose">
+        <div className="page-head">
+          <h1 tabIndex={-1} ref={(heading) => { heading?.focus(); }}>
+            {label("Đã nhận yêu cầu đặt xe", "Booking request received")}
+          </h1>
+          <p className="lead">{label("Cửa hàng sẽ liên hệ theo số bạn đã nhập để xác nhận xe và giờ nhận.", "We’ll use the number you provided to confirm your vehicle and pickup time.")}</p>
+          {(typeof orderId === "string" || typeof orderId === "number") && <p>{label("Mã đơn", "Booking number")} <strong>#{orderId}</strong></p>}
+        </div>
+        <div className="ticket mt-6">
+          <div className="ticket-top"><b>{vehicleName}</b></div>
+          <div className="ticket-body">
+            <div className="row"><span>{label("Nhận xe", "Pickup")}</span><span>{pickupTime}</span></div>
+            <div className="row"><span>{label("Trả xe", "Return")}</span><span>{dates?.dropoffDate}</span></div>
+            <div className="row"><span>{label("Số lượng xe", "Vehicles")}</span><span>{count}</span></div>
           </div>
-        </section>
-      </>
+          <div className="ticket-total"><span>{label("Tổng dự kiến", "Estimated total")}</span><b>{total}</b></div>
+        </div>
+        <p className="mt-8"><Link className="link-arrow" to={`${english ? ENGLISH_HOME : "/"}#reach`}>{label("Gợi ý điểm đến ở Ninh Bình", "Places to visit in Ninh Binh")}</Link></p>
+      </div>
     );
   }
-
-  let cutoffLine = L("Đặt trước 6:00 để nhận xe trong buổi sáng.", "Book before 6 am for morning delivery.");
-  if (nowMinute !== null) {
-    const nowMin = (nowMinute + 7 * 60) % (24 * 60);
-    const leftMin = nowMin < 360 ? 360 - nowMin : 360 + 1440 - nowMin;
-    const whenTxt = nowMin < 360 ? L("sáng nay", "this morning") : L("sáng mai", "tomorrow morning");
-    const hh = Math.floor(leftMin / 60), mm = leftMin % 60;
-    cutoffLine = language === "EN"
-      ? `Book within ${hh > 0 ? `${hh} h ` : ""}${mm} min for delivery ${whenTxt}`
-      : `Đặt trong ${hh > 0 ? `${hh} giờ ` : ""}${mm} phút nữa để nhận xe ${whenTxt}`;
-  }
-
-  const submitLabel = isSubmitting ? L("Đang gửi...", "Sending...") : L("Xác nhận đặt xe", "Reserve my ride");
 
   return (
     <>
       <div className="page-head" id="book-head">
         <div className="wrap">
-          <p className="eyebrow">{L("Chỉ hai phút, chưa cần trả tiền", "Two minutes, nothing to pay now")}</p>
-          <h1>{L("Đặt thuê xe máy điện Ninh Bình", "Book an electric motorbike in Ninh Binh")}</h1>
+          <h1>{label("Đặt thuê xe điện Ninh Bình", "Book an electric ride in Ninh Binh")}</h1>
+          <p className="lead">{label("Chọn xe, ngày thuê và nơi nhận. Cửa hàng liên hệ xác nhận trước khi giao xe. Bạn thanh toán khi nhận xe.", "Choose your ride, rental dates and pickup location. We’ll contact you to confirm. Pay when you get your ride.")}</p>
         </div>
       </div>
 
       <section className="book">
         <div className="wrap">
-          <form className="book-grid" onSubmit={onSubmit} noValidate>
+          <form className="book-grid" onSubmit={onSubmit}>
             <div>
-              <fieldset>
-                <legend><i>1</i> {L("Bạn muốn đi xe nào?", "What would you like to ride?")}</legend>
-                {bookingVehicles.map((v) => {
-                  const active = v.id === selectedVehicle;
-                  const stock = stockOf(v.modelId);
-                  return (
-                    <div
-                      className="pick relative"
-                      key={v.id}
-                      style={{ borderColor: active ? "var(--jungle)" : undefined, boxShadow: active ? "4px 4px 0 var(--ochre)" : undefined }}
-                    >
-                      <input
-                        type="radio"
-                        name="vehicle"
-                        className="peer sr-only"
-                        id={`booking-${v.id}`}
-                        value={v.id}
-                        checked={active}
-                        aria-describedby={`booking-details-${v.id}`}
-                        onChange={() => {
-                          setSelectedVehicle(v.id);
-                          set("quantity", String(Math.min(qty, Math.max(1, stock))));
-                        }}
-                      />
-                      <label
-                        htmlFor={`booking-${v.id}`}
-                        className="absolute inset-0 cursor-pointer rounded-xl peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--ochre)]"
-                      >
-                        <span className="sr-only">{vName(v)}</span>
-                      </label>
-                      <img src={v.image} width={84} height={64} alt="" style={{ objectFit: "contain", background: "#fff" }} />
-                      <div id={`booking-details-${v.id}`}>
-                        <b>{vName(v)}</b>
-                        {v.requiresLicense && (
-                          <small style={{ color: "var(--red-text)", fontWeight: 600 }}>{L("⚠ Cần giấy phép lái xe", "⚠ Driving licence required")}</small>
-                        )}
-                        <small><strong>{priceOf(v)}</strong></small>
-                        <small style={{ color: stock <= 3 ? "var(--red-text)" : "var(--jungle)", fontWeight: 600 }}>{L(`Còn ${stock} xe`, `${stock} available`)}</small>
-                      </div>
-                      {active ? (
-                        <div className="stepper relative z-10">
-                          <button type="button" aria-label={L("Giảm số lượng", "Decrease quantity")} onClick={() => set("quantity", String(Math.max(1, qty - 1)))}>&minus;</button>
-                          <output aria-live="polite">{qty}</output>
-                          <button type="button" aria-label={L("Tăng số lượng", "Increase quantity")} disabled={qty >= maxQty} onClick={() => set("quantity", String(Math.min(maxQty, qty + 1)))}>+</button>
+              <fieldset disabled={!ready}>
+                <legend><i>1</i> {label("Chọn xe và mức giá", "Choose your ride and rate")}</legend>
+                <p className="hint mb-4">{label("Nếu giao Evo Lite hoặc Phoenix, chọn giá theo khu vực giao xe.", "For Evo Lite or Phoenix delivery, choose the rate for your drop-off area.")}</p>
+                <div className="grid gap-3 min-[660px]:grid-cols-2">
+                  {bookingModels.map((model) => {
+                    const modelName = english ? model.nameEn : model.name;
+                    return (
+                      <div key={model.id} className="flex flex-col gap-3 rounded-xl border-2 border-[var(--line)] bg-[var(--card)] p-3">
+                        <div className="flex items-center gap-3">
+                          <img src={model.image} width={78} height={62} alt="" decoding="async" className="h-[62px] w-[78px] shrink-0 rounded-md bg-white object-contain" />
+                          <div>
+                            <h2 className="text-lg">{modelName}</h2>
+                            <p className="hint">
+                              {model.requiresLicense ? label("Cần bằng lái", "Licence required") : label("Không cần bằng lái", "No licence required")}
+                            </p>
+                          </div>
                         </div>
-                      ) : (
-                        <span className="tag" style={{ justifySelf: "end" }}>{L("Chọn", "Select")}</span>
-                      )}
-                    </div>
-                  );
-                })}
+                        <div className="mt-auto grid gap-2">
+                          {model.options.map((option) => {
+                            const area = option.area ? bookingAreaLabel(option.area, english) : label("Chọn xe", "Select ride");
+                            const optionLabel = `${modelName} · ${area}`;
+                            return (
+                              <label key={option.id} className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border p-2 ${vehicle.id === option.id ? "border-[var(--jungle)] bg-[var(--sky)]" : "border-[var(--line)] bg-white"}`}>
+                                <input
+                                  type="radio"
+                                  name="vehicle"
+                                  value={option.id}
+                                  checked={vehicle.id === option.id}
+                                  aria-label={optionLabel}
+                                  className="m-0 h-4 w-4 shrink-0 accent-[var(--jungle)]"
+                                  onChange={() => {
+                                    setSelectedId(option.id);
+                                    setQuantity(Math.min(count, stockOf(model.id)));
+                                  }}
+                                />
+                                <span className="text-sm">
+                                  <span className="block">{area}</span>
+                                  <strong>{price(option.dailyPrice)}{SHOW_PRICE && label("/ngày", "/day")}</strong>
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <strong id="booking-quantity">{label("Số lượng xe", "Number of vehicles")}</strong>
+                  <div className="stepper" role="group" aria-labelledby="booking-quantity">
+                    <button type="button" aria-label={label("Giảm số lượng", "Decrease quantity")} disabled={count <= 1} onClick={() => setQuantity(count - 1)}>&minus;</button>
+                    <output>{count}</output>
+                    <button type="button" aria-label={label("Tăng số lượng", "Increase quantity")} disabled={count >= available} onClick={() => setQuantity(count + 1)}>+</button>
+                  </div>
+                  <span className="hint">{label(`Tối đa ${available} xe mỗi đơn`, `Up to ${available} per booking`)}</span>
+                </div>
               </fieldset>
 
-              <fieldset>
-                <legend><i>2</i> {L("Khi nào?", "When?")}</legend>
+              <fieldset disabled={!ready}>
+                <legend><i>2</i> {label("Chọn ngày và giờ nhận", "Choose your dates and pickup time")}</legend>
                 <div className="fields three">
-                  <div className="field">
-                    <label htmlFor="f-date">{L("Ngày nhận xe", "First day")}</label>
-                    <CustomDatePicker id="f-date" min={today} value={startDate} onChange={setStartDate} lang={language} />
+                  <div className="field min-w-0">
+                    <label htmlFor="f-date">{label("Ngày nhận xe", "Pickup date")}</label>
+                    <input id="f-date" type="date" min={today || undefined} value={startDate} onChange={(event) => setChosenDate(event.currentTarget.value)} className="min-w-0" required />
                   </div>
                   <div className="field">
-                    <label htmlFor="f-days">{L("Số ngày thuê", "How long")}</label>
-                    <select
-                      id="f-days"
-                      value={days}
-                      disabled={!today}
-                      onChange={(event) => setDays(Number(event.currentTarget.value))}
-                      aria-describedby="f-return"
-                    >
-                      {Array.from({ length: 14 }, (_, index) => index + 1).map((n) => (
-                        <option key={n} value={n}>{L(`${n} ngày`, `${n} day${n > 1 ? "s" : ""}`)}</option>
-                      ))}
+                    <label htmlFor="f-days">{label("Số ngày thuê", "Rental days")}</label>
+                    <select id="f-days" value={days} onChange={(event) => setDays(Number(event.currentTarget.value))} aria-describedby="f-return">
+                      {durations.map((duration) => <option key={duration} value={duration}>{label(`${duration} ngày`, `${duration} ${duration === 1 ? "day" : "days"}`)}</option>)}
                     </select>
                   </div>
                   <div className="field">
-                    <label htmlFor="f-time">{L("Khung giờ giao xe", "Delivery window")}</label>
-                    <CustomSelect id="f-time" value={windowStart} onChange={setWindowStart}
-                      options={[7, 9, 11, 13, 15, 17].map((h) => ({ value: String(h), label: `${h}:00 - ${h + 2}:00` }))} />
+                    <label htmlFor="f-time">{label("Khung giờ nhận xe", "Pickup window")}</label>
+                    <select id="f-time" value={pickupHour} onChange={(event) => setPickupHour(Number(event.currentTarget.value))}>
+                      {pickupHours.map((hour) => <option key={hour} value={hour}>{`${hourLabel(hour)} – ${hourLabel(hour + 2)}`}</option>)}
+                    </select>
                   </div>
                 </div>
-                <p className="hint" style={{ marginTop: 10 }}>
-                  {L("Xe có thể được giao bất kỳ lúc nào trong khung giờ bạn chọn.", "Your ride can arrive at any time within the selected delivery window.")}
-                  {" "}
-                  {usesCalendarDay(selectedVehicle)
-                    ? L("Thuê theo ngày lịch. Gói một ngày kết thúc lúc 23:59 cùng ngày nhận xe.", "Rentals are priced by calendar day. A one-day rental ends at 23:59 on the pickup date.")
-                    : L("Một ngày thuê kéo dài 24 giờ kể từ giờ nhận xe.", "A rental day runs for 24 hours from pickup.")}
+                <p className="hint mt-3" id="f-return" role="status">
+                  {dates && <><strong>{label("Trả xe", "Return")}</strong>{` · ${dates.dropoffDate}`}</>}
                 </p>
-                <p className="hint" id="f-return" role="status">
-                  {formData.dropoffDate && <><strong>{L("Trả xe", "Return")}</strong>{` · ${formData.dropoffDate}`}</>}
+                <p className="hint">
+                  {usesCalendarDay(vehicle.id)
+                    ? label("Xe này tính theo ngày lịch, trả trước hoặc lúc 23:59 ngày thuê cuối.", "This ride is priced by calendar day. Return by 23:59 on your last rental day.")
+                    : label("Mỗi ngày thuê là 24 giờ kể từ giờ nhận xe.", "Each rental day is 24 hours from pickup.")}
                 </p>
-                <p className="deadline">{cutoffLine}</p>
               </fieldset>
 
-              <fieldset>
-                <legend><i>3</i> {L("Địa điểm và thông tin của bạn", "Where and who?")}</legend>
+              <fieldset disabled={!ready}>
+                <legend><i>3</i> {label("Nơi nhận và thông tin liên hệ", "Pickup and contact details")}</legend>
                 <div className="fields">
-                  <div className="field">
-                    <label htmlFor="f-loc">{L("Nhận xe", "Pickup place")}</label>
-                    <CustomSelect id="f-loc" value={formData.pickupLocation} onChange={(v) => set("pickupLocation", v)}
-                      options={[
-                        { value: "Giao tận nơi", label: L("Giao tận khách sạn / homestay", "Delivered to my hotel / homestay") },
-                        { value: "Tại cửa hàng", label: L("Nhận tại cửa hàng", "Collect at the shop") },
-                      ]} />
+                  <div role="group" aria-label={label("Nơi nhận xe", "Pickup location")} className="grid gap-2 sm:grid-cols-2">
+                    <label className="flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border border-[var(--line)] bg-white p-3">
+                      <input type="radio" name="pickupMethod" checked={delivery} onChange={() => setDelivery(true)} className="accent-[var(--jungle)]" />
+                      {label("Giao tận khách sạn / homestay", "Deliver to my hotel / homestay")}
+                    </label>
+                    <label className="flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border border-[var(--line)] bg-white p-3">
+                      <input type="radio" name="pickupMethod" checked={!delivery} onChange={() => setDelivery(false)} className="accent-[var(--jungle)]" />
+                      {label("Nhận tại cửa hàng", "Collect at the shop")}
+                    </label>
                   </div>
-                  {formData.pickupLocation === "Giao tận nơi" && (
-                    <div className="field">
-                      <label htmlFor="f-hotel">{L("Tên khách sạn / homestay", "Hotel or homestay name")} <span style={{ color: "var(--red-text)", fontSize: "0.85em" }}>*</span></label>
-                      <input
-                        type="text"
-                        id="f-hotel"
-                        value={formData.deliveryAddress}
-                        maxLength={160}
-                        required
-                        onChange={(e) => set("deliveryAddress", e.target.value)}
-                        placeholder={L("VD: Trang An Boutique Hotel, Ninh Bình", "e.g. Trang An Boutique Hotel, Ninh Binh")}
-                      />
-                      <p className="hint">{L("Nhập đúng tên khách sạn để chúng tôi tìm trên bản đồ và giao xe đúng chỗ. Miễn phí giao trong khu vực Ninh Bình.", "Enter the exact hotel name so we can find it on the map and deliver to the right place. Free delivery within Ninh Binh.")}</p>
-                    </div>
-                  )}
+                  <div className="field" hidden={!delivery}>
+                    <label htmlFor="f-hotel">{label("Tên khách sạn / homestay", "Hotel or homestay name")}</label>
+                    <input id="f-hotel" name="deliveryAddress" type="text" maxLength={160} required={delivery} disabled={!delivery} onInput={clearValidity} />
+                  </div>
                   <div className="fields two">
                     <div className="field">
-                      <label htmlFor="f-name">{L("Họ và tên", "Full name")} <span style={{ color: "var(--red-text)", fontSize: "0.85em" }}>*</span></label>
-                      <input
-                        type="text"
-                        id="f-name"
-                        autoComplete="name"
-                        maxLength={100}
-                        value={formData.name}
-                        onChange={(e) => set("name", e.target.value)}
-                        placeholder={L("VD: Nguyễn Văn A", "e.g. John Smith")}
-                        required
-                      />
+                      <label htmlFor="f-name">{label("Họ và tên", "Full name")}</label>
+                      <input id="f-name" name="name" type="text" autoComplete="name" maxLength={100} required onInput={clearValidity} />
                     </div>
                     <div className="field">
-                      <label htmlFor="f-email">{L("Email", "Email")} <small>{L("(không bắt buộc)", "(optional)")}</small></label>
-                      <input
-                        type="email"
-                        id="f-email"
-                        autoComplete="email"
-                        maxLength={120}
-                        value={formData.email}
-                        onChange={(e) => set("email", e.target.value)}
-                        placeholder="example@gmail.com"
-                      />
+                      <label htmlFor="f-phone">{label("Điện thoại / Zalo / WhatsApp", "Phone / Zalo / WhatsApp")}</label>
+                      <input id="f-phone" name="phone" type="tel" autoComplete="tel" maxLength={24} required onInput={clearValidity} />
                     </div>
                   </div>
-                  <div className="field">
-                    <label htmlFor="f-phone">
-                      {L("Số điện thoại / Zalo / WhatsApp", "Phone / Zalo / WhatsApp")}
-                      {" "}<span style={{ color: "var(--red-text)", fontSize: "0.85em" }}>*</span>
-                    </label>
-                    <input
-                      type="tel"
-                      id="f-phone"
-                      autoComplete="tel"
-                      maxLength={24}
-                      inputMode="numeric"
-                      value={formData.phone}
-                      onChange={(e) => {
-                        // Chỉ cho phép: chữ số, +, khoảng trắng, gạch ngang, ngoặc
-                        const cleaned = e.target.value.replace(/[^\d+\s()-]/g, "");
-                        set("phone", cleaned);
-                      }}
-                      placeholder={L("+84 901234567  hoặc  +1 2345678900", "+84 901234567  or  +1 2345678900")}
-                      required
-                    />
-                    <p className="hint">{L("Bắt buộc — nhân viên sẽ liên hệ qua số này để xác nhận giờ giao xe và hướng dẫn thêm.", "Required — our team will contact you on this number to confirm delivery time and give further instructions.")}</p>
-                  </div>
-                  <div className="field">
-                    <label htmlFor="f-notes">{L("Ghi chú thêm", "Anything we should know?")} <small>{L("(không bắt buộc)", "(optional)")}</small></label>
-                    <textarea
-                      id="f-notes"
-                      maxLength={500}
-                      value={formData.notes}
-                      onChange={(e) => set("notes", e.target.value)}
-                      placeholder={L(
-                        "VD: Phòng số 302, check-in trưa. Hoặc số hành lý đặc biệt...",
-                        "e.g. Room 302, checking in at noon. Or any special luggage needs..."
-                      )}
-                    />
-                  </div>
+                  <details className="rounded-lg border border-[var(--line)] bg-[var(--card)] px-3" onInvalid={(event) => { event.currentTarget.open = true; }}>
+                    <summary className="cursor-pointer py-3 font-semibold">{label("Thêm email hoặc ghi chú (tùy chọn)", "Add email or a note (optional)")}</summary>
+                    <div className="fields pb-3">
+                      <div className="field">
+                        <label htmlFor="f-email">Email</label>
+                        <input id="f-email" name="email" type="email" autoComplete="email" maxLength={120} />
+                      </div>
+                      <div className="field">
+                        <label htmlFor="f-notes">{label("Ghi chú", "Notes")}</label>
+                        <textarea id="f-notes" name="notes" maxLength={500} />
+                      </div>
+                    </div>
+                  </details>
                 </div>
-                <div className="hp" aria-hidden="true"><label>Leave this empty <input type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label></div>
+                <div className="hp" aria-hidden="true"><label>Leave this empty <input name="website" type="text" tabIndex={-1} autoComplete="off" /></label></div>
               </fieldset>
             </div>
 
-            <aside>
-              <div className="ticket" aria-live="polite">
-                <div className="ticket-top"><small>{L("Đơn đặt xe của bạn", "Your booking")}</small><b>{selectedVehicleData ? vName(selectedVehicleData) : ""}</b></div>
+            <aside id="booking-review" tabIndex={-1} className="scroll-mt-24 max-[939px]:pb-20">
+              <div className="ticket">
+                <div className="ticket-top"><small>{label("Yêu cầu đặt xe", "Booking request")}</small><b>{vehicleName}</b></div>
                 <div className="ticket-body">
-                  <div className="row"><span>{L("Hình thức", "Type")}</span><span>{typeLabel}</span></div>
-                  <div className="row"><span>{L("Số lượng", "Quantity")}</span><span>{qty}</span></div>
-                  {formData.pickupDate ? <div className="row"><span>{L("Nhận xe", "Pickup")}</span><span>{formData.pickupDate}</span></div> : <p className="empty">{L("Chọn ngày để xem chi phí.", "Pick your dates to see the price.")}</p>}
-                  {formData.dropoffDate && <div className="row"><span>{L("Trả xe", "Drop-off")}</span><span>{formData.dropoffDate}</span></div>}
-                  {est.overtime > 0 && (
-                    <>
-                      <div className="row"><span>{L("Giá gốc (0-5h)", "Base (0-5h)")}</span><span>{money(est.base)}</span></div>
-                      <div className="row"><span>{L(`Phụ thu quá giờ (${est.overtimeHours}h)`, `Overtime (${est.overtimeHours}h)`)}</span><span>{money(est.overtime)}</span></div>
-                    </>
-                  )}
+                  <div className="row"><span>{label("Số xe và ngày thuê", "Vehicles and days")}</span><span>{count} × {daysLabel}</span></div>
+                  <div className="row"><span>{label("Nơi nhận", "Pickup location")}</span><span>{pickupPlace}</span></div>
+                  {dates && <>
+                    <div className="row"><span>{label("Nhận xe", "Pickup")}</span><span>{pickupTime}</span></div>
+                    <div className="row"><span>{label("Trả xe", "Return")}</span><span>{dates.dropoffDate}</span></div>
+                  </>}
                 </div>
-                <div className="ticket-total"><span>{L("Tổng, thanh toán khi nhận xe", "Total, pay on delivery")}</span><b>{money(est.total)}</b></div>
-                <p className="ticket-note">{L("Chưa cần thanh toán. Bạn trả tiền mặt khi nhận xe.", "Nothing to pay now. You pay in cash when your ride arrives.")}</p>
+                <div className="ticket-total"><span>{label("Tổng dự kiến", "Estimated total")}</span><b aria-live="polite">{total}</b></div>
+                <p className="ticket-note">{label("Thanh toán bằng tiền mặt khi nhận xe.", "Pay in cash when you get your ride.")}</p>
               </div>
-              <div style={{ marginTop: 24 }}>
-                {error && <p className="form-error on" role="alert">{error}</p>}
-                <div className="submit-row"><button className="btn" type="submit" disabled={isSubmitting}>{submitLabel}</button></div>
-                <p className="agree">{L("Bằng cách đặt xe, bạn đồng ý với ", "By reserving you agree to the ")}<Link to="/policy" target="_blank" rel="noreferrer">{L("điều khoản thuê xe", "booking terms")}</Link>.</p>
+              <div className="mt-5">
+                {error && <p className="form-error on" role="alert" tabIndex={-1} ref={(notice) => { notice?.focus(); }}>
+                  {error} <a href={PRIMARY_PHONE_LINK} className="underline">{label("Gọi cửa hàng", "Call the shop")}</a>
+                </p>}
+                <div className="submit-row"><button className="btn" type="submit" disabled={!ready}>{isSubmitting ? label("Đang gửi…", "Sending…") : label("Gửi yêu cầu đặt xe", "Send booking request")}</button></div>
+                <p className="agree">{label("Khi gửi yêu cầu, bạn đồng ý với ", "By sending this request, you agree to the ")}<Link to="/policy" target="_blank" rel="noreferrer">{label("điều khoản thuê xe", "rental terms")}</Link>.</p>
               </div>
-              <ul className="reassure">
-                <li><Tick /> {L("Hủy miễn phí, chưa phải trả tiền", "Free to cancel, nothing is paid upfront")}</li>
-                <li><Tick /> {L("Hầu hết các xe không cần đặt cọc", "No cash deposit on most rides")}</li>
-                <li><Tick /> {L("Mũ bảo hiểm đi kèm theo xe", "Helmets included with the ride")}</li>
-              </ul>
             </aside>
           </form>
         </div>
       </section>
 
       <div className="bookbar paybar on" id="paybar">
-        <span>{L("Tổng, thanh toán khi nhận xe", "Total, pay on delivery")}<b>{money(est.total)}</b></span>
-        <button className="btn btn-sm" type="button" disabled={isSubmitting} onClick={(e) => onSubmit(e as any)}>{submitLabel}</button>
+        <span>{label("Tổng dự kiến", "Estimated total")}<b>{total}</b></span>
+        <a className="btn btn-sm" href="#booking-review">{label("Xem đơn", "Review booking")}</a>
       </div>
     </>
   );
