@@ -1,10 +1,8 @@
 import { useState } from "react";
-import type { EditorialArticle } from "../data/editorialArticles";
-
-type Cover = Pick<EditorialArticle, "image" | "imageWidth" | "imageHeight" | "thumbnail">;
+import type { EditorialCover } from "../data/editorialArticles";
 
 export default function EditorialImage({ cover, alt, sizes, lazy, priority, className }: {
-  cover: Cover;
+  cover: EditorialCover;
   alt: string;
   sizes: string;
   lazy?: boolean;

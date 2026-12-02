@@ -250,8 +250,11 @@ export default function BookingPage() {
                   </div>
                   <div className="field">
                     <label htmlFor="f-days">{L("Số ngày thuê", "How long")}</label>
-                    <CustomSelect id="f-days" value={String(days)} onChange={(v) => setDays(Number(v))}
-                      options={Array.from({ length: 14 }, (_, i) => i + 1).map((n) => ({ value: String(n), label: L(`${n} ngày`, `${n} day${n > 1 ? "s" : ""}`) }))} />
+                    <select id="f-days" value={days} onChange={(event) => setDays(Number(event.currentTarget.value))} aria-describedby="f-return">
+                      {Array.from({ length: 14 }, (_, index) => index + 1).map((n) => (
+                        <option key={n} value={n}>{L(`${n} ngày`, `${n} day${n > 1 ? "s" : ""}`)}</option>
+                      ))}
+                    </select>
                   </div>
                   <div className="field">
                     <label htmlFor="f-time">{L("Khung giờ giao xe", "Delivery window")}</label>
@@ -265,6 +268,9 @@ export default function BookingPage() {
                   {usesCalendarDay(selectedVehicle)
                     ? L("Thuê theo ngày lịch. Gói một ngày kết thúc lúc 23:59 cùng ngày nhận xe.", "Rentals are priced by calendar day. A one-day rental ends at 23:59 on the pickup date.")
                     : L("Một ngày thuê kéo dài 24 giờ kể từ giờ nhận xe.", "A rental day runs for 24 hours from pickup.")}
+                </p>
+                <p className="hint" id="f-return" role="status">
+                  {formData.dropoffDate && <><strong>{L("Trả xe", "Return")}</strong>{` · ${formData.dropoffDate}`}</>}
                 </p>
                 <p className="deadline">{cutoffLine}</p>
               </fieldset>

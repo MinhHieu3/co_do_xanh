@@ -42,6 +42,22 @@ export default function ArticlePage() {
             {s.p.map((t) => (<p key={t}>{t}</p>))}
           </section>
         ))}
+        {a.photos && (
+          <div className="mt-8 grid gap-5 sm:grid-cols-2">
+            {a.photos.map((photo) => (
+              <figure key={photo.image}>
+                <EditorialImage
+                  cover={photo}
+                  sizes="(min-width: 760px) 350px, (min-width: 640px) calc(50vw - 30px), calc(100vw - 40px)"
+                  alt={photo.caption[lang]}
+                  className="w-full rounded-xl"
+                  lazy
+                />
+                <figcaption className="mt-2 text-sm text-[var(--muted)]">{photo.caption[lang]}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
         <section style={{ padding: 0 }}>
           <h2>{c.conclusionHeading ?? L("Kết luận", "The takeaway")}</h2>
           <p>{c.conclusion}</p>

@@ -1,11 +1,14 @@
 export type EditorialSection = { h: string; p: string[] };
 export type EditorialLanguage = { title: string; desc: string; intro: string; sections: EditorialSection[]; conclusionHeading?: string; conclusion: string };
-export type EditorialArticle = {
-    slug: string;
+export type EditorialCover = {
     image: string;
     imageWidth: number;
     imageHeight: number;
     thumbnail: { path: string; width: number };
+};
+export type EditorialArticle = EditorialCover & {
+    slug: string;
+    photos?: (EditorialCover & { caption: { VI: string; EN: string } })[];
     date: string;
     modified: string;
     category: { VI: string; EN: string };
@@ -15,6 +18,76 @@ export type EditorialArticle = {
 };
 
 export const articles: EditorialArticle[] = [
+    {
+        slug: "co-do-xanh-don-doan-khach-quoc-te-thue-xe-dien-ninh-binh",
+        image: "/ebike/img/khach-quoc-te-1440.webp",
+        imageWidth: 1440,
+        imageHeight: 1080,
+        thumbnail: { path: "/ebike/img/khach-quoc-te-720.webp", width: 720 },
+        photos: [
+            {
+                image: "/ebike/img/khach-quoc-te-chuan-bi-xe-960.webp",
+                imageWidth: 960,
+                imageHeight: 720,
+                thumbnail: { path: "/ebike/img/khach-quoc-te-chuan-bi-xe-480.webp", width: 480 },
+                caption: {
+                    VI: "Dàn xe máy điện được chuẩn bị trước cửa hàng Xe Cố Đô Xanh.",
+                    EN: "Electric scooters lined up in front of the Xe Co Do Xanh shop."
+                }
+            },
+            {
+                image: "/ebike/img/khach-quoc-te-nhan-xe-960.webp",
+                imageWidth: 960,
+                imageHeight: 720,
+                thumbnail: { path: "/ebike/img/khach-quoc-te-nhan-xe-480.webp", width: 480 },
+                caption: {
+                    VI: "Các thành viên trong đoàn đội mũ bảo hiểm và làm quen với xe.",
+                    EN: "Members of the group put on their helmets and get familiar with their scooters."
+                }
+            }
+        ],
+        date: "2026-12-02",
+        modified: "2026-12-02",
+        category: { VI: "Chuyện ở Cố Đô Xanh", EN: "From our shop" },
+        resources: [
+            { href: "/news/lich-trinh-tam-coc-trang-an-1-ngay", VI: "Gợi ý lịch trình Tam Cốc, Tràng An và Hang Múa", EN: "Plan a day around Tam Coc, Trang An and Mua Cave" },
+            { href: "/contact", VI: "Liên hệ để đặt xe cho nhóm", EN: "Contact us to arrange a group rental" }
+        ],
+        VI: {
+            title: "Cố Đô Xanh đón đoàn khách quốc tế thuê xe điện tại Ninh Bình",
+            desc: "Đoàn khách quốc tế khoảng 10 người ghé Xe Cố Đô Xanh nhận xe điện và lưu lại những bức ảnh trước khi lên đường khám phá Ninh Bình.",
+            intro: "Trước cửa hàng Xe Cố Đô Xanh, một hàng xe điện trắng đã sẵn sàng. Các vị khách đội mũ bảo hiểm, làm quen với xe rồi cùng đứng lại chụp một tấm hình. Đó là khoảnh khắc chúng tôi muốn lưu lại khi đón đoàn khách quốc tế khoảng mười người đến thuê xe trong chuyến đi Ninh Bình.",
+            sections: [
+                {
+                    h: "Từ lúc nhận xe đến khi sẵn sàng lên đường",
+                    p: ["Khi cả nhóm cùng nhận xe, những việc nhỏ như chuẩn bị đủ mũ bảo hiểm và dành thời gian để từng người làm quen với xe giúp chuyến đi bắt đầu thuận tiện hơn. Đó cũng là phần việc đội ngũ Cố Đô Xanh luôn chú trọng khi bàn giao xe tại cửa hàng."]
+                },
+                {
+                    h: "Khám phá Ninh Bình theo nhịp riêng của cả nhóm",
+                    p: ["Đi cùng bạn bè, đôi khi điều đáng nhớ nhất là lúc cả nhóm dừng lại ngắm một cánh đồng hay chụp chung một tấm ảnh bên đường. Với xe điện, mọi người có thể chủ động chọn điểm đến và dành thêm thời gian ở những nơi mình thích. Nếu đang lên kế hoạch cho một chuyến đi nhóm, bạn có thể báo trước số người, ngày thuê và nơi nhận xe để cửa hàng kiểm tra xe phù hợp."]
+                }
+            ],
+            conclusionHeading: "Hẹn gặp lại ở Ninh Bình",
+            conclusion: "Cảm ơn các bạn đã chọn Cố Đô Xanh cho một chặng trong hành trình khám phá Việt Nam. Chúc cả đoàn có thêm nhiều kỷ niệm đẹp trên đường đi. Welcome to Ninh Binh! Explore your way with Cố Đô Xanh."
+        },
+        EN: {
+            title: "Co Do Xanh welcomes international visitors for scooter rentals in Ninh Binh",
+            desc: "A group of around ten international visitors picked up their electric scooters at Xe Co Do Xanh and stopped for a photo before exploring Ninh Binh.",
+            intro: "A row of white electric scooters was ready outside Xe Co Do Xanh. Our guests put on their helmets, got familiar with the scooters and paused for a group photo. It was a moment worth keeping as we welcomed around ten international visitors who chose to rent electric scooters during their Ninh Binh trip.",
+            sections: [
+                {
+                    h: "Getting everyone ready to ride",
+                    p: ["When a group collects its scooters together, the small things make a difference. We make sure helmets are ready and give each rider time to get familiar with their scooter before setting off."]
+                },
+                {
+                    h: "Explore Ninh Binh at your own pace",
+                    p: ["On a trip with friends, an unplanned stop by a rice field or a photo together can become the best part of the day. Renting electric scooters gives you time for the places you enjoy most. If you’re planning a group rental, share your group size, rental dates and pickup location so our team can check which vehicles are available."]
+                }
+            ],
+            conclusionHeading: "See you in Ninh Binh",
+            conclusion: "Thank you for making Co Do Xanh part of your trip through Vietnam. We hope the road ahead brings you plenty more memories together. Welcome to Ninh Binh! Explore your way with Cố Đô Xanh."
+        }
+    },
     {
         slug: "huong-dan-doi-pin-xe-may-dien-vinfast",
         image: "/ebike/img/ride-evo-1100.webp",
